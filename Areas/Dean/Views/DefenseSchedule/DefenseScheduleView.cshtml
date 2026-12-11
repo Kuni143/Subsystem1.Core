@@ -2,7 +2,7 @@
 @{
     ViewBag.Title = "DefenseScheduleView";
 }
-<link href="@Url.Content("~/Content/css/Dean.css")?v=4.9" rel="stylesheet" type="text/css" />
+<link href="@Url.Content("~/Content/css/Dean.css")?v=4.9.1" rel="stylesheet" type="text/css" />
 <div class="dashboard-header">
     <div class="header-text">
         <h1 class="page-title">Defense Schedule</h1>
@@ -13,7 +13,7 @@
     </div>
 </div>
 
-@using (Html.BeginForm("DefenseScheduleView", "DefenseSchedule", FormMethod.Get, new { id = "dsFilterForm", @class = "sa-toolbar" }))
+@using (Html.BeginForm("DefenseScheduleView", "DefenseSchedule", FormMethod.Get, new { id = "dsFilterForm", @class = "sa-toolbar", data_no_loading = "true" }))
 {
     <div class="sa-search">
         <i class="fa fa-magnifying-glass"></i>

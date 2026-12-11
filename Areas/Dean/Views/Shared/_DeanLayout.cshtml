@@ -10,7 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Dean - @ViewBag.Title</title>
     <link href="@Url.Content("~/Content/css/layout.css")?v=2.0" rel="stylesheet" type="text/css" />
-    <link href="@Url.Content("~/Content/css/Dean.css")?v=5.2" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/css/Dean.css")?v=5.2.1" rel="stylesheet" type="text/css" />
     <link href="@Url.Content("~/Content/css/oversight.css")?v=1.1" rel="stylesheet" type="text/css" />
     <link href="@Url.Content("~/Content/css/dean-repository.css")?v=1.25" rel="stylesheet" type="text/css" />
     <link href="@Url.Content("~/Content/fontawesome/css/all.min.css")?v=1.0" rel="stylesheet" />
@@ -65,8 +65,8 @@
                 <a href="@Url.Action("DefenseScheduleView", "DefenseSchedule")" class="@(currentController == "DefenseSchedule" ? "active" : "")" title="Defense Schedule">
                     <i class="fa fa-calendar"></i><span class="nav-label">Defense Schedule</span>
                 </a>
-                <a href="@Url.Action("Index", "Repository", new { area = "Dean" })" class="@((currentController == "Repository" || (currentController == "Oversight" && currentAction == "Records")) ? "active" : "")" title="Repository"><i class="fa fa-book-open"></i><span class="nav-label">Repository</span></a>
-                <a href="@Url.Action("Reports", "Oversight", new { area = "Dean" })" class="@((currentController == "Oversight" && (currentAction == "Reports" || currentAction == "Audit")) ? "active" : "")" title="Audit Reports"><i class="fa fa-clock-rotate-left"></i><span class="nav-label">Audit Reports</span></a>
+                <a href="@Url.Action("Index", "Repository", new { area = "Dean" })" class="@((currentController == "Repository") ? "active" : "")" title="Repository"><i class="fa fa-book-open"></i><span class="nav-label">Repository</span></a>
+                <a href="@Url.Action("Audit", "Oversight", new { area = "Dean" })" class="@((currentController == "Oversight" && currentAction == "Audit") ? "active" : "")" title="Audit Trail"><i class="fa fa-clock-rotate-left"></i><span class="nav-label">Audit Trail</span></a>
             </nav>
 
             <div class="sb-footer">
@@ -112,7 +112,7 @@
     <script src="~/Scripts/Notifs.js"></script>
     @RenderSection("scripts", required: false)
     <script src="@Url.Content("~/Scripts/dean-notifications.js")?v=1.0"></script>
-    <script src="@Url.Content("~/Scripts/dean-autosubmit.js")?v=1.0"></script>
+    <script src="@Url.Content("~/Scripts/dean-autosubmit.js")?v=1.0.1"></script>
     <script src="@Url.Content("~/Scripts/logout-confirm.js")?v=1.1"></script>
     <script src="@Url.Content("~/Scripts/loading.js")?v=1.2"></script>
     <script src="@Url.Content("~/Scripts/search-experience.js")?v=1.0"></script>

@@ -14,11 +14,7 @@
         </div>
         <div class="header-bg-icon"><i class="fa fa-circle-check"></i></div>
     </div>
-    <nav class="dean-page-tabs" aria-label="Repository pages">
-        <a class="active" href="@Url.Action("Index", "Repository", new { area = "Dean" })">Exclusive Repository</a>
-        <a href="@Url.Action("Records", "Oversight", new { area = "Dean" })">Submission Records</a>
-    </nav>
-    <form method="get" class="dean-repository-filters">
+    <form method="get" class="dean-repository-filters" data-no-loading>
         <div class="dean-repo-search dean-repository-filter-bar">
             <div class="sa-search">
                 <i class="fa fa-magnifying-glass" aria-hidden="true"></i>
@@ -56,7 +52,7 @@
                     <option value="">All</option>
                     @foreach (var year in Model.Years)
                     {
-                        <option value="@year" @(Model.Year == year ? "selected" : "")>@year</option>
+                        <option value="@year" @(Model.Year == year ? "selected" : "")>@(year + "-" + (year + 1))</option>
                     }
                 </select><i class="sa-chev fa fa-chevron-down" aria-hidden="true"></i>
             </div>

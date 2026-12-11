@@ -219,6 +219,7 @@
             row.className = 'panelist-row';
 
             if (editing) {
+                row.className = 'panelist-row panelist-row-edit';
                 var input = document.createElement('input');
                 input.type = 'text';
                 input.className = 'edit-input panelist-input';

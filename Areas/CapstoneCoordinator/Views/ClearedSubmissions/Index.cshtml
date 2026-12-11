@@ -34,7 +34,7 @@
 </div>
 
 <div class="cc-repo">
-<form method="get" class="dean-repository-filters">
+<form method="get" class="dean-repository-filters" data-no-loading>
     <div class="dean-repo-search dean-repository-filter-bar">
         <div class="sa-search">
             <i class="fa fa-magnifying-glass" aria-hidden="true"></i>
@@ -72,7 +72,7 @@
                 <option value="">All</option>
                 @foreach (var y in years)
                 {
-                    <option value="@y" @(selYear == y ? "selected" : "")>@y</option>
+                    <option value="@y" @(selYear == y ? "selected" : "")>@(y + "-" + (y + 1))</option>
                 }
             </select><i class="sa-chev fa fa-chevron-down" aria-hidden="true"></i>
         </div>
@@ -189,4 +189,5 @@
     </div>
 </div>
 <script src="@Url.Content("~/Scripts/repository-modal.js")?v=1.2"></script>
+<script src="@Url.Content("~/Scripts/dean-autosubmit.js")?v=1.0.1"></script>
 <script src="@Url.Content("~/Scripts/dean-select.js")?v=1.1"></script>

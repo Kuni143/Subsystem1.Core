@@ -34,6 +34,7 @@ body.auth-body {
     position: relative;
     min-height: 100vh;
     overflow-x: hidden;
+    overflow-y: auto;   /* the scrollbar only appears when the card is taller than the screen */
     font-family: var(--font-body);
     font-size: 1rem;
     line-height: 1.5;
@@ -139,7 +140,9 @@ body.auth-body::before {
 .auth-center {
     position: relative;
     z-index: 2;
+    box-sizing: border-box;   /* padding counts inside 100vh, so the page fits the screen exactly (no scrollbar) */
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     flex-direction: column;
     align-items: center;

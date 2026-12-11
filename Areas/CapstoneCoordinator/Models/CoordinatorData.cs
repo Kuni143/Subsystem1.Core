@@ -387,9 +387,7 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Models
                 string group = FirstText(Str(d, "group"), Str(d, "groupName"), t == null ? "" : Str(t, "group"), t == null ? "" : Str(t, "groupName"));
                 if (group != "") author = author + " (" + group + ")";
 
-                string adviser = Str(d, "adviser") != ""
-                    ? Str(d, "adviser")
-                    : (t == null ? "" : Str(t, "adviser"));
+                string adviser = AdviserLookup.NameOf(d, t);
 
                 DateTime? day = CoDb.ParseDay(Str(d, "date"));
                 int revision;
@@ -935,7 +933,7 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Models
                 title = Str(d, "title") != "" ? Str(d, "title") : (t == null ? "" : Str(t, "title")),
                 student = Str(d, "manager") != "" ? Str(d, "manager") : (t == null ? "" : Str(t, "projectManager")),
                 program = CoDb.ProgramFull(program) + (section != "" ? " · " + section : ""),
-                adviser = Str(d, "adviser") != "" ? Str(d, "adviser") : (t == null ? "" : Str(t, "adviser")),
+                adviser = AdviserLookup.NameOf(d, t),
                 dateSubmitted = submitted,
                 problem = problem,
                 keywords = string.Join(", ", CoDb.Keywords(d).Count > 0 ? CoDb.Keywords(d) : CoDb.Keywords(t)),

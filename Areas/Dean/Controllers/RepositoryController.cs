@@ -37,7 +37,7 @@ namespace Subsystem1.Areas.Dean.Controllers
             }
             if (!String.IsNullOrWhiteSpace(program)) rows = rows.Where(x => String.Equals(x.Program, program, StringComparison.OrdinalIgnoreCase)).ToList();
             if (!String.IsNullOrWhiteSpace(adviser)) rows = rows.Where(x => String.Equals(x.Adviser, adviser, StringComparison.OrdinalIgnoreCase)).ToList();
-            if (year.HasValue) rows = rows.Where(x => (x.FiledAt ?? x.DisseminatedAt)?.Year == year.Value).ToList();
+            if (year.HasValue) rows = rows.Where(x => SyStart(x.FiledAt ?? x.DisseminatedAt) == year.Value).ToList();
             if (!String.IsNullOrWhiteSpace(filing)) rows = rows.Where(x => String.Equals(FilingStatus(x), filing, StringComparison.OrdinalIgnoreCase)).ToList();
             if (sort == "oldest") rows = rows.OrderBy(x => x.FiledAt ?? x.DisseminatedAt).ToList();
             else if (sort == "title") rows = rows.OrderBy(x => x.Title).ToList();
@@ -55,7 +55,7 @@ namespace Subsystem1.Areas.Dean.Controllers
                 ArchivedCount = all.Count(x => x.IsArchived),
                 Page = page, PageSize = pageSize, Total = total,
                 Programs = all.Select(x => x.Program).Where(x => !String.IsNullOrWhiteSpace(x)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(x => x).ToList(),
-                Years = all.Select(x => (x.FiledAt ?? x.DisseminatedAt)?.Year).Where(x => x.HasValue).Select(x => x.Value).Distinct().OrderByDescending(x => x).ToList(),
+                Years = all.Select(x => SyStart(x.FiledAt ?? x.DisseminatedAt)).Where(x => x.HasValue).Select(x => x.Value).Distinct().OrderByDescending(x => x).ToList(),
                 Filings = new[] { "Filed", "Disseminated", "Historical", "Archived" },
                 Advisers = all.Select(x => x.Adviser).Where(x => !String.IsNullOrWhiteSpace(x)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(x => x).ToList()
             });
@@ -106,6 +106,14 @@ namespace Subsystem1.Areas.Dean.Controllers
         {
             return Subsystem3Clearances.ReadCompleted().Concat(Subsystem3Clearances.ReadCleared()).FirstOrDefault(x =>
                 String.Equals(x.Id, id, StringComparison.OrdinalIgnoreCase));
+        }
+
+        // the batch is a school year (2026-2027); its value is the year it starts
+        internal static int? SyStart(DateTime? d)
+        {
+            if (!d.HasValue) return null;
+            var local = d.Value.ToLocalTime();
+            return local.Month >= Subsystem1.Data.SchoolYear.StartMonth ? local.Year : local.Year - 1;
         }
 
         private static bool Contains(string value, string term)

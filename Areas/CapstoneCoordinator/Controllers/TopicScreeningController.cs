@@ -34,7 +34,11 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Controllers
         public ActionResult Screen(TopicScreenInput input)
         {
             if(input==null || String.IsNullOrWhiteSpace(input.Title) || input.Title.Trim().Length>240 || (input.Description??"").Length>10000) { TempData["Error"]="Enter a title (max 240 characters) and description (max 10,000 characters)."; return RedirectToAction("Index"); }
-            var docs=SharedDb.Titles().Find(FilterDefinition<BsonDocument>.Empty).Limit(2000).ToList();
+            // compared against the capstone submissions (capstone_submissions + the filed repository records), not the old student title table
+            var docs=Subsystem3Clearances.ReadCompleted().Concat(Subsystem3Clearances.ReadCleared())
+                .Where(x=>!String.IsNullOrWhiteSpace(x.Title))
+                .GroupBy(x=>x.Id,StringComparer.OrdinalIgnoreCase).Select(g=>g.First()).Take(2000)
+                .Select(x=>new BsonDocument{{"_id",x.Id??""},{"title",x.Title??""},{"abstract",x.Abstract??""},{"keywords",String.Join(", ",x.Keywords??new List<string>())},{"program",x.Program??""}}).ToList();
             var proposed=Tokens(input.Title+" "+input.Description); var matches=new List<TopicMatch>();
             foreach(var d in docs)
             {
@@ -43,7 +47,7 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Controllers
                 var old=Tokens(title+" "+abs+" "+kw); int union=proposed.Union(old).Count();
                 double score=union==0?0:Math.Round(100.0*proposed.Intersect(old).Count()/union,1);
                 if(String.Equals(Regex.Replace(title.ToLowerInvariant(),@"\s+"," ").Trim(),Regex.Replace(input.Title.ToLowerInvariant(),@"\s+"," ").Trim())) score=100;
-                matches.Add(new TopicMatch { Id=SharedDb.DocId(d), Title=title, Abstract=abs, Program=program, Keywords=kw, Similarity=score, MatchType=score>=80?"High overlap":score>=35?"Moderate overlap":score>0?"Keyword overlap":"No meaningful keyword overlap" });
+                matches.Add(new TopicMatch { Id=SharedDb.Str(d,"_id"), Title=title, Abstract=abs, Program=program, Keywords=kw, Similarity=score, MatchType=score>=80?"High overlap":score>=35?"Moderate overlap":score>0?"Keyword overlap":"No meaningful keyword overlap" });
             }
             matches=matches.OrderByDescending(x=>x.Similarity).Take(10).ToList();
             var result=new TopicScreening { Id=ObjectId.GenerateNewId().ToString(), Title=input.Title.Trim(), Description=input.Description??"", GroupId=input.GroupId??"", Actor=SharedDb.Str(Me,"firstName")+" "+SharedDb.Str(Me,"lastName"), CreatedAt=DateTime.UtcNow, RepositoryCount=docs.Count, HighestScore=matches.Count==0?0:matches.Max(x=>x.Similarity), Matches=matches };

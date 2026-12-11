@@ -25,6 +25,14 @@ namespace Subsystem1.Data
             return Regex.Replace(s, @"\s+", " ").Trim();
         }
 
+        // "Dr. Naruto Uzumaki, PhD" -> "Naruto Uzumaki"  (honorifics removed, capitalisation kept)
+        public static string Plain(string name)
+        {
+            string s = Regex.Replace(name ?? "", @"(?<![A-Za-z])(dr|prof|professor|engr|engineer|mr|mrs|ms|atty|ar|arch|sir|madam)\b\.?\s*", "", RegexOptions.IgnoreCase);
+            s = Regex.Replace(s, @",?\s*\b(ph\.?d|dit|dba|mit|mscs|msit|lpt|cpa)\b\.?", "", RegexOptions.IgnoreCase);
+            return Regex.Replace(s, @"\s+", " ").Trim(' ', ',', '.');
+        }
+
         // Every spelling of this user's name that we accept.
         public static HashSet<string> Variants(BsonDocument user)
         {

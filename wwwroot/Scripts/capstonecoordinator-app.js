@@ -67,6 +67,10 @@
     }
 
 
+    function programKey(code) {
+        return String(code || '').replace(/^sb/, 'bs');
+    }
+
     // Row info used by search / filters
     function rowInfo(row) {
         var program = row.querySelector('.program-badge');
@@ -80,10 +84,12 @@
         }
 
         return {
-            program: norm(row.getAttribute('data-program')) || (program ? programCode(program.textContent) : ''),
+            // "SBIT-4D" / "sbit" / "bsit" are all the same program: compare them as bsit / bsis / bscs
+            program: programKey(norm(row.getAttribute('data-program')) || (program ? programCode(program.textContent) : '')),
             section: norm(row.getAttribute('data-section')) || (section ? norm(section.textContent) : ''),
             manuscriptStatus: norm(row.getAttribute('data-manuscript-status')),
             deanStatus: norm(row.getAttribute('data-dean-status')),
+            rowStatus: norm(row.getAttribute('data-status')),   // Defense Schedule rows: upcoming / ongoing / completed
             adviser: adviser ? norm(adviser.textContent) : '',
             action: norm(row.getAttribute('data-action')),
             haystack: norm(text.join(' '))
@@ -211,7 +217,7 @@
                 var ok =
                     tokens.every(function (t) { return info.haystack.indexOf(t) > -1; }) &&
                     (state.program === 'all' || info.program === state.program) &&
-                    (state.status === 'all' || info.manuscriptStatus === state.status || info.deanStatus === state.status) &&
+                    (state.status === 'all' || info.manuscriptStatus === state.status || info.deanStatus === state.status || info.rowStatus === state.status) &&
                     (state.adviser === 'all' || info.adviser === state.adviser) &&
                     (state.action === 'all' || info.action === state.action) &&
                     (state.section === 'all' || info.section === state.section);
@@ -310,8 +316,8 @@
                             .filter(function (section) { return /^(SBIT|SBIS|SBCS)-4[A-Z0-9]*$/i.test(section); })
                             .sort()
                             .map(function (section) {
-                                var fourthYear = section.replace(/^(SBIT|SBIS|SBCS)-/i, '').toUpperCase();
-                                return { value: section, label: fourthYear };
+                                // Program = All: keep the program in the label so SBIT-4E / SBIS-4E / SBCS-4E don't all read "4E"
+                                return { value: section, label: section.toUpperCase() };
                             });
                     } else {   // adviser: keep the original capitalisation for the label
                         var seen = {};
@@ -336,6 +342,7 @@
                         var prefix = PROGRAM_PREFIX[value];
                         sectionBox._setOptions(prefix
                             ? allSectionOptions.filter(function (o) { return String(o.value).toLowerCase().indexOf(prefix + '-') === 0; })
+                                .map(function (o) { return { value: o.value, label: String(o.value).replace(/^(SBIT|SBIS|SBCS)-/i, '').toUpperCase() }; })
                             : allSectionOptions);
                         state.section = 'all';
                     }

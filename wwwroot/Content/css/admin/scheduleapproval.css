@@ -779,9 +779,9 @@ body {
 
 .sa-panel-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto 76px;
+    grid-template-columns: minmax(0, 1fr) 150px 76px;
     align-items: center;
-    column-gap: 22px;
+    column-gap: 16px;
     padding: 0;
     margin-bottom: 14px;
     font-size: 11px;
@@ -796,6 +796,8 @@ body {
 
 /* Status column: header and tags share the same centre line */
 .sa-panel-row-head > span:last-child { text-align: center; }
+.sa-panel-row-head > span:nth-child(2) { text-align: center; }
+.sa-panel-row .sa-match-wrap { justify-self: center; justify-content: center; }
 
 .sa-decision {
     justify-self: center;
@@ -845,9 +847,9 @@ body {
 }
 
 .sa-match {
-    width: 70px;
+    width: 52px;
     text-align: center;
-    font-size: 8.5px;
+    font-size: 8px;
     font-weight: 500;
     padding: 1px 0;
     border-radius: 10px;

@@ -32,7 +32,7 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Controllers
             ViewBag.Sections = allItems.Select(SectionOf).Where(value => !String.IsNullOrWhiteSpace(value)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(value => value).ToList();
             ViewBag.Advisers = allItems.Select(item => item.Adviser).Where(value => !String.IsNullOrWhiteSpace(value)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(value => value).ToList();
             ViewBag.Statuses = allItems.Select(StatusOf).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(value => value).ToList();
-            ViewBag.Years = allItems.Select(item => (item.FiledAt ?? item.DisseminatedAt)?.Year).Where(value => value.HasValue).Select(value => value.Value).Distinct().OrderByDescending(value => value).ToList();
+            ViewBag.Years = allItems.Select(item => Subsystem1.Areas.Dean.Controllers.RepositoryController.SyStart(item.FiledAt ?? item.DisseminatedAt)).Where(value => value.HasValue).Select(value => value.Value).Distinct().OrderByDescending(value => value).ToList();
             if (!showArchived) items = items.Where(item => !item.IsArchived).ToList();
             if (!String.IsNullOrWhiteSpace(q))
             {
@@ -46,7 +46,7 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Controllers
             if (!String.IsNullOrWhiteSpace(program)) items = items.Where(item => String.Equals(item.Program, program, StringComparison.OrdinalIgnoreCase)).ToList();
             if (!String.IsNullOrWhiteSpace(status)) items = items.Where(item => String.Equals(StatusOf(item), status, StringComparison.OrdinalIgnoreCase)).ToList();
             if (!String.IsNullOrWhiteSpace(adviser)) items = items.Where(item => String.Equals(item.Adviser, adviser, StringComparison.OrdinalIgnoreCase)).ToList();
-            if (year.HasValue) items = items.Where(item => (item.FiledAt ?? item.DisseminatedAt)?.Year == year.Value).ToList();
+            if (year.HasValue) items = items.Where(item => SyStart(item.FiledAt ?? item.DisseminatedAt) == year.Value).ToList();
             if (sort == "oldest") items = items.OrderBy(item => item.FiledAt ?? item.DisseminatedAt).ToList();
             else if (sort == "title") items = items.OrderBy(item => item.Title, StringComparer.OrdinalIgnoreCase).ToList();
             else items = items.OrderByDescending(item => item.FiledAt ?? item.DisseminatedAt).ToList();

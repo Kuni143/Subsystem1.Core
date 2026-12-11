@@ -19,7 +19,8 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Models
         public string Authors { get; set; }
         public string Abstract { get; set; }
         public List<string> Keywords { get; set; }
-        public string Adviser { get; set; }
+        private string adviser;
+        public string Adviser { get { return adviser; } set { adviser = Subsystem1.Data.FacultyNames.Plain(value); } }
         public string Program { get; set; }
         public string Section { get; set; }
         public string Status { get; set; }

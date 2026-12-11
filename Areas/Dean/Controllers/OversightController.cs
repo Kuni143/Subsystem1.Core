@@ -184,7 +184,8 @@ namespace Subsystem1.Areas.Dean.Controllers
         private static bool IsIncomplete(string status) { return new[] { "returned", "revision required", "rejected", "draft" }.Contains(status ?? "", StringComparer.OrdinalIgnoreCase); }
         public ActionResult Index(string q, string program) { return Page("Research Oversight",q,program,null); }
         public ActionResult Repository(string q, string program) { return Page("Research Repository",q,program,null); }
-        public ActionResult Records(string q, string program, string status, string adviser, int? batch, string sortBy, int page = 1, int pageSize = 8) { return Page("Submission & Clearance Records",q,program,status,"Records",batch:batch,sortBy:sortBy,pageNumber:page,pageSize:pageSize,adviser:adviser); }
+        public ActionResult Records(string q, string program, string status, string adviser, int? batch, string sortBy, int page = 1, int pageSize = 8) { return RedirectToAction("Index", "Repository", new { area = "Dean" }); }
+        private ActionResult RecordsLegacy(string q, string program, string status, string adviser, int? batch, string sortBy, int page = 1, int pageSize = 8) { return Page("Submission & Clearance Records",q,program,status,"Records",batch:batch,sortBy:sortBy,pageNumber:page,pageSize:pageSize,adviser:adviser); }
         public ActionResult ViewRecord(string id)
         {
             OversightRecord record = Load().FirstOrDefault(x => String.Equals(x.Id, id, StringComparison.OrdinalIgnoreCase));
@@ -213,6 +214,11 @@ namespace Subsystem1.Areas.Dean.Controllers
             return File(System.Text.Encoding.UTF8.GetBytes(csv.ToString()), "text/csv", "submission-clearance-records.csv");
         }
         public ActionResult Reports(DateTime? from, DateTime? to, int? batch, string program, string type)
+        {
+            return RedirectToAction("Audit", "Oversight", new { area = "Dean" });
+        }
+
+        private ActionResult ReportsLegacy(DateTime? from, DateTime? to, int? batch, string program, string type)
         {
             if (!from.HasValue) from = new DateTime(2022, 1, 1);
             if (!to.HasValue) to = SharedDb.NowManila().Date;
