@@ -48,7 +48,7 @@
             <strong>@s.Title</strong>
             <span class="os-score">Highest overlap: <b>@s.HighestScore.ToString("0.0")%</b></span>
         </div>
-        <div class="os-note">@s.CreatedAt.ToLocalTime().ToString("MM-dd-yy | h:mm tt") · compared with @s.RepositoryCount records</div>
+        <div class="os-note">@s.CreatedAt.ToLocalTime().ToString("MM-dd-yy | h:mm tt") · compared with the @s.RepositoryCount most similar papers</div>
         @if (s.Matches != null)
         {
             <div class="os-table-wrap" style="margin-top:12px">

@@ -6,7 +6,7 @@
     ViewBag.Title = "Defense Schedule";
 }
 
-<link href="@Url.Content("~/Content/css/capstonecoordinator/defenseschedule.css")?v=3.0.1" rel="stylesheet" type="text/css" />
+<link href="@Url.Content("~/Content/css/capstonecoordinator/defenseschedule.css")?v=3.0.2" rel="stylesheet" type="text/css" />
 
 <!-- Header Banner -->
 <div class="dashboard-header">
@@ -103,29 +103,10 @@
     </table>
 </div>
 
-@{
-    int defenseShowingFrom = Model.DefenseTotalCount == 0 ? 0 : (Model.DefensePage - 1) * Model.DefensePageSize + 1;
-    int defenseShowingTo = Math.Min(Model.DefensePage * Model.DefensePageSize, Model.DefenseTotalCount);
-    int defenseFirstPage = Math.Max(1, Model.DefensePage - 2);
-    int defenseLastPage = Math.Min(Model.DefensePageCount, Model.DefensePage + 2);
-}
-<div class="schedule-pagination" aria-label="Defense schedule pages">
-    <span class="schedule-pagination-summary">Showing @defenseShowingFrom-@defenseShowingTo of @Model.DefenseTotalCount defenses</span>
-    <div class="schedule-pagination-controls">
-        @if (Model.DefensePage > 1)
-        {
-            <a class="schedule-page-link" href="@Url.Action("defenseschedule", "DefenseSchedule", new { area = "CapstoneCoordinator", page = Model.DefensePage - 1 })">Previous</a>
-        }
-        @for (int pageNumber = defenseFirstPage; pageNumber <= defenseLastPage; pageNumber++)
-        {
-            bool isCurrentPage = pageNumber == Model.DefensePage;
-            <a class="schedule-page-link @(isCurrentPage ? "active" : "")" href="@Url.Action("defenseschedule", "DefenseSchedule", new { area = "CapstoneCoordinator", page = pageNumber })" aria-current="@(isCurrentPage ? "page" : "")">@pageNumber</a>
-        }
-        @if (Model.DefensePage < Model.DefensePageCount)
-        {
-            <a class="schedule-page-link" href="@Url.Action("defenseschedule", "DefenseSchedule", new { area = "CapstoneCoordinator", page = Model.DefensePage + 1 })">Next</a>
-        }
-    </div>
+<!-- all defenses are loaded; capstonecoordinator-app.js filters and pages them in the browser, so Program / Status / Adviser / search cover every record -->
+<div class="schedule-pagination" id="defensePagination" aria-label="Defense schedule pages">
+    <span class="schedule-pagination-summary" id="defensePaginationSummary"></span>
+    <div class="schedule-pagination-controls" id="defensePaginationControls"></div>
 </div>
 
 <!-- ==========================================================
@@ -243,7 +224,7 @@
     </div>
 </div>
 
-<script src="@Url.Content("~/Scripts/capstonecoordinator-app.js")?v=9.5.1"></script>
+<script src="@Url.Content("~/Scripts/capstonecoordinator-app.js")?v=9.5.2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
     (function () {

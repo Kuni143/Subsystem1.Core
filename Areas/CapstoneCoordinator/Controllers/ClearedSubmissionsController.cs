@@ -12,11 +12,7 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Controllers
     {
         public ActionResult Index(string q, string program, string section, string status, string adviser, int? year, string sort, bool showArchived = false, int page = 1)
         {
-            var items = Subsystem3Clearances.ReadCompleted()
-                .Concat(Subsystem3Clearances.ReadCleared())
-                .GroupBy(item => item.Id, StringComparer.OrdinalIgnoreCase)
-                .Select(group => group.First())
-                .ToList();
+            var items = Subsystem3Clearances.ReadAllCached();
             var allItems = items.ToList();
             showArchived = showArchived || String.Equals(status, "Archived", StringComparison.OrdinalIgnoreCase);
             ViewBag.Query = q ?? "";

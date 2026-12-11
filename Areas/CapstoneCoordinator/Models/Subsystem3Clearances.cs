@@ -81,6 +81,27 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Models
             return Db.Database.GetCollection<BsonDocument>("capstone_submissions");
         }
 
+        // The repository pages and Title Screening read the same (slow) list on every filter click.
+        // Keep it for a minute so changing a filter does not hit the database again.
+        private static readonly object AllGate = new object();
+        private static List<ClearedSubmission> allCache;
+        private static DateTime allCacheAt = DateTime.MinValue;
+
+        public static List<ClearedSubmission> ReadAllCached()
+        {
+            lock (AllGate)
+            {
+                if (allCache != null && (DateTime.UtcNow - allCacheAt).TotalSeconds < 60) return allCache.ToList();
+                var list = ReadCompleted().Concat(ReadCleared())
+                    .GroupBy(x => x.Id, StringComparer.OrdinalIgnoreCase)
+                    .Select(g => g.First())
+                    .ToList();
+                allCache = list;
+                allCacheAt = DateTime.UtcNow;
+                return list.ToList();
+            }
+        }
+
         public static List<ClearedSubmission> ReadCleared()
         {
             var filter = Builders<BsonDocument>.Filter.And(

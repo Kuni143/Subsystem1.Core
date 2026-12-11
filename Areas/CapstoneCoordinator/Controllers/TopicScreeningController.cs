@@ -35,11 +35,12 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Controllers
         {
             if(input==null || String.IsNullOrWhiteSpace(input.Title) || input.Title.Trim().Length>240 || (input.Description??"").Length>10000) { TempData["Error"]="Enter a title (max 240 characters) and description (max 10,000 characters)."; return RedirectToAction("Index"); }
             // compared against the capstone submissions (capstone_submissions + the filed repository records), not the old student title table
-            var docs=Subsystem3Clearances.ReadCompleted().Concat(Subsystem3Clearances.ReadCleared())
+            var docs=Subsystem3Clearances.ReadAllCached()
                 .Where(x=>!String.IsNullOrWhiteSpace(x.Title))
                 .GroupBy(x=>x.Id,StringComparer.OrdinalIgnoreCase).Select(g=>g.First()).Take(2000)
                 .Select(x=>new BsonDocument{{"_id",x.Id??""},{"title",x.Title??""},{"abstract",x.Abstract??""},{"keywords",String.Join(", ",x.Keywords??new List<string>())},{"program",x.Program??""}}).ToList();
             var proposed=Tokens(input.Title+" "+input.Description); var matches=new List<TopicMatch>();
+            // compare against every capstone paper, then keep only the 10 most similar
             foreach(var d in docs)
             {
                 string title=SharedDb.Str(d,"title"); if(String.IsNullOrWhiteSpace(title)) continue;
@@ -50,9 +51,9 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Controllers
                 matches.Add(new TopicMatch { Id=SharedDb.Str(d,"_id"), Title=title, Abstract=abs, Program=program, Keywords=kw, Similarity=score, MatchType=score>=80?"High overlap":score>=35?"Moderate overlap":score>0?"Keyword overlap":"No meaningful keyword overlap" });
             }
             matches=matches.OrderByDescending(x=>x.Similarity).Take(10).ToList();
-            var result=new TopicScreening { Id=ObjectId.GenerateNewId().ToString(), Title=input.Title.Trim(), Description=input.Description??"", GroupId=input.GroupId??"", Actor=SharedDb.Str(Me,"firstName")+" "+SharedDb.Str(Me,"lastName"), CreatedAt=DateTime.UtcNow, RepositoryCount=docs.Count, HighestScore=matches.Count==0?0:matches.Max(x=>x.Similarity), Matches=matches };
-            Screenings.InsertOne(result); Log("Topic Screened",result.Title,"Compared against "+docs.Count+" existing manuscript records. Results are advisory and require human assessment.");
-            TempData["ScreeningId"]=result.Id; TempData["NoticeTitle"]="Screening completed"; TempData["NoticeText"]="\""+result.Title+"\" was compared with "+docs.Count+" existing manuscripts (highest overlap "+result.HighestScore.ToString("0.0")+"%). Review the similarity results before making a decision."; return RedirectToAction("Index");
+            var result=new TopicScreening { Id=ObjectId.GenerateNewId().ToString(), Title=input.Title.Trim(), Description=input.Description??"", GroupId=input.GroupId??"", Actor=SharedDb.Str(Me,"firstName")+" "+SharedDb.Str(Me,"lastName"), CreatedAt=DateTime.UtcNow, RepositoryCount=matches.Count, HighestScore=matches.Count==0?0:matches.Max(x=>x.Similarity), Matches=matches };
+            Screenings.InsertOne(result); Log("Topic Screened",result.Title,"Compared with the "+matches.Count+" most similar capstone papers. Results are advisory and require human assessment.");
+            TempData["ScreeningId"]=result.Id; TempData["NoticeTitle"]="Screening completed"; TempData["NoticeText"]="\""+result.Title+"\" was compared with the "+matches.Count+" most similar capstone papers (highest overlap "+result.HighestScore.ToString("0.0")+"%). Review the similarity results before making a decision."; return RedirectToAction("Index");
         }
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult SaveCase(TopicCaseInput input)

@@ -19,11 +19,7 @@ namespace Subsystem1.Areas.Dean.Controllers
             // catalog (including historical records) as well as cleared disseminations.
             // ReadCleared alone sees only the live capstone_submissions documents and
             // omits older manuscripts that Subsystem 3 keeps in repository_records.
-            var rows = Subsystem3Clearances.ReadCompleted()
-                .Concat(Subsystem3Clearances.ReadCleared())
-                .GroupBy(x => x.Id, StringComparer.OrdinalIgnoreCase)
-                .Select(group => group.First())
-                .ToList();
+            var rows = Subsystem3Clearances.ReadAllCached();
             var all = rows.ToList();
             showArchived = showArchived || String.Equals(filing, "Archived", StringComparison.OrdinalIgnoreCase);
             if (!showArchived) rows = rows.Where(x => !x.IsArchived).ToList();

@@ -529,7 +529,7 @@ body.modal-open {
 
 .panelist-head {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 150px 76px;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 96px;
     column-gap: 16px;
     align-items: center;
     font-size: 12.5px;
@@ -543,7 +543,7 @@ body.modal-open {
 
 .panelist-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 150px 76px;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 96px;
     column-gap: 16px;
     align-items: center;
     margin-bottom: 14px;

@@ -55,6 +55,23 @@ namespace Subsystem1.Areas.Dean.Models
             return t == null ? "" : Str(t, tField);
         }
 
+        // the Defense Schedule page re-runs on every filter click: reuse the loaded list for a few seconds
+        private static readonly object BriefGate = new object();
+        private static List<DeanSched> briefList;
+        private static DateTime briefAt = DateTime.MinValue;
+        private static List<DeanSched> LoadAllBriefly()
+        {
+            lock (BriefGate)
+            {
+                if (briefList == null || (DateTime.UtcNow - briefAt).TotalSeconds > 20)
+                {
+                    briefList = LoadAll();
+                    briefAt = DateTime.UtcNow;
+                }
+                return briefList;
+            }
+        }
+
         private static List<DeanSched> LoadAll()
         {
             var result = new List<DeanSched>();
@@ -506,7 +523,7 @@ namespace Subsystem1.Areas.Dean.Models
         public static DefenseScheduleViewModel Defenses(string search, string program, string status, string adviser, int page = 1, int pageSize = 8)
         {
             DateTime now = NowManila();
-            var all = LoadAll().Where(s => s.Approved && s.Day.HasValue && s.Start.HasValue && s.End.HasValue)
+            var all = LoadAllBriefly().Where(s => s.Approved && s.Day.HasValue && s.Start.HasValue && s.End.HasValue)
                 .OrderBy(s => s.Day.Value).ThenBy(s => s.Start.Value)
                 .Select(s => new DefenseScheduleItem
                 {

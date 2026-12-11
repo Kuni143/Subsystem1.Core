@@ -11,7 +11,7 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Controllers
         public ActionResult defenseschedule(int page = 1)
         {
             CoordinatorData data = CoordinatorData.Load(false);
-            data.SetDefensePage(page, 8);
+            data.SetDefensePage(1, 100000);   // every defense is sent; the page filters and pages them
             return View(data);
         }
     }
