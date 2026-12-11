@@ -1,0 +1,5 @@
+bin/
+obj/
+connectionStrings.config
+smtp.secrets.config
+.vs/

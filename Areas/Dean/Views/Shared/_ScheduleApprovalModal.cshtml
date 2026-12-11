@@ -1,0 +1,182 @@
+@{
+    ViewBag.Title = "_ScheduleApprovalModal";
+}
+
+@Html.AntiForgeryToken()
+
+<div id="saConfig"
+     data-details-url="@Url.Action("Details", "ScheduleApproval")"
+     data-approve-url="@Url.Action("Approve", "ScheduleApproval")"
+     data-reject-url="@Url.Action("Reject", "ScheduleApproval")"
+     data-manuscript-url="@Url.Action("Manuscript", "ScheduleApproval")"
+     hidden></div>
+
+<!-- Pop-up -->
+<div class="sa-overlay" id="saOverlay" aria-hidden="true">
+    <div class="sa-modal" role="dialog" aria-modal="true" aria-labelledby="saModalTitle">
+        <div class="sa-modal-head">
+            <div>
+                <h2 id="saModalTitle">Submitted Schedule</h2>
+                <p>College of Computer Studies - QCU &nbsp;·&nbsp; Defense Schedule</p>
+            </div>
+            <button type="button" class="sa-x" id="saX" aria-label="Close"><i class="fa fa-xmark"></i></button>
+        </div>
+
+        <div class="sa-info">
+            <div><label>PROJECT TITLE</label><strong id="mTitle"></strong></div>
+            <div><label>DATE SUBMITTED</label><strong id="mSubmitted"></strong></div>
+            <div><label>CURRENT STATUS</label><span class="sa-status" id="mStatus"></span></div>
+            <div class="sa-reject-note" id="mRejectNote" hidden><label>REASON FOR REJECTION</label><strong id="mRejectReason"></strong></div>
+            <div class="sa-info-sep"></div>
+            <div><label>PROJECT MANAGER</label><strong id="mStudent"></strong></div>
+            <div><label>PROGRAM</label><strong id="mProgram"></strong></div>
+            <div><label>ADVISER</label><strong id="mAdviser"></strong></div>
+        </div>
+
+        <div class="sa-body">
+            <div class="sa-panel sa-manuscript-panel">
+                <div class="sa-manuscript-head">
+                    <h3>Manuscript</h3>
+                    <a id="mManuscriptOpen" class="sa-manuscript-open" target="_blank" rel="noopener" hidden>Open PDF</a>
+                </div>
+                <div class="sa-pdf-viewer" aria-label="Manuscript PDF viewer">
+                    <div class="sa-pdf-toolbar">
+                        <button type="button" id="saPdfPrev" aria-label="Previous page">‹</button>
+                        <span><span id="saPdfPage">—</span> / <span id="saPdfPages">—</span></span>
+                        <button type="button" id="saPdfNext" aria-label="Next page">›</button>
+                        <button type="button" id="saPdfZoomOut" aria-label="Zoom out">−</button>
+                        <button type="button" id="saPdfZoomIn" aria-label="Zoom in">+</button>
+                    </div>
+                    <div class="sa-pdf-canvas-wrap" id="saPdfCanvasWrap">
+                        <canvas id="saPdfCanvas" hidden></canvas>
+                        <p id="saPdfMessage" class="sa-pdf-message">No PDF manuscript is available for this submission.</p>
+                    </div>
+                </div>
+                <small class="sa-muted" id="mSubmittedSmall"></small>
+                <div class="sa-keyword-summary">
+                    <h4>Extracted Keywords</h4>
+                    <p id="mKeywordNote"></p>
+                </div>
+            </div>
+
+            <div class="sa-panel">
+                <h3>Assigned Panelists</h3>
+                <div class="sa-panel-row sa-panel-row-head"><span>Panelists</span><span>Expertise Match</span><span>Status</span></div>
+                <div id="mPanelists"></div>
+
+                <h3 class="sa-mt">Proposed Defense Schedule</h3>
+                <dl class="sa-sched">
+                    <dt>TIME</dt>
+                    <dd id="mTime"></dd>
+                    <dt>DATE</dt>
+                    <dd id="mDate"></dd>
+                    <dt>BUILDING</dt>
+                    <dd id="mBuilding">-</dd>
+                    <dt>ROOM</dt>
+                    <dd id="mRoom"></dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="sa-modal-foot">
+            <button type="button" class="sa-btn-close" id="saClose">CLOSE</button>
+            <button type="button" class="sa-btn-reject" id="saReject">REJECT</button>
+            <button type="button" class="sa-btn-approve" id="saApprove">APPROVE</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<!-- Reject reason pop-up -->
+<div class="sa-overlay" id="saRejectOverlay" aria-hidden="true">
+    <div class="sa-reject-modal" role="dialog" aria-modal="true" aria-labelledby="saRejectTitle">
+        <h3 id="saRejectTitle">Reject Schedule</h3>
+        <p>Please state the reason for rejecting this schedule.</p>
+        <textarea id="saRejectReason" maxlength="500" placeholder="Type the reason here..."></textarea>
+        <p class="sa-reject-error" id="saRejectError" hidden>Please enter a reason.</p>
+        <div class="sa-modal-foot">
+            <button type="button" class="sa-btn-close" id="saRejectCancel">CANCEL</button>
+            <button type="button" class="sa-btn-reject sa-btn-reject-solid" id="saRejectConfirm">REJECT</button>
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+    // Percentages are filled in by DeanSchedApproval.js; Reject is sent by DeanSchedApproval.js
+    (function () {
+        var panelists = document.getElementById("mPanelists");
+        var defaultPercent = { high: 90, medium: 70, low: 40 };
+
+        function addPercents() {
+            var pills = panelists.querySelectorAll(".sa-match");
+            for (var i = 0; i < pills.length; i++) {
+                var pill = pills[i];
+                if (pill.parentNode.classList.contains("sa-match-wrap")) continue;
+
+                var level = pill.classList.contains("match-high") ? "high"
+                    : pill.classList.contains("match-medium") ? "medium" : "low";
+
+                var pct = document.createElement("span");
+                pct.className = "sa-match-pct";
+                pct.textContent = pill.getAttribute("data-percent") ? pill.getAttribute("data-percent") + "%" : "\u2014";
+
+                var wrap = document.createElement("span");
+                wrap.className = "sa-match-wrap";
+                pill.parentNode.insertBefore(wrap, pill);
+                wrap.appendChild(pct);
+                wrap.appendChild(pill);
+            }
+        }
+        new MutationObserver(addPercents).observe(panelists, { childList: true, subtree: true });
+        addPercents();
+
+        var overlay = document.getElementById("saOverlay");
+        var rejectOverlay = document.getElementById("saRejectOverlay");
+        var reason = document.getElementById("saRejectReason");
+        var error = document.getElementById("saRejectError");
+
+        function openReject() {
+            reason.value = "";
+            error.hidden = true;
+            rejectOverlay.classList.add("open");
+            rejectOverlay.setAttribute("aria-hidden", "false");
+            reason.focus();
+        }
+        function closeReject() {
+            rejectOverlay.classList.remove("open");
+            rejectOverlay.setAttribute("aria-hidden", "true");
+        }
+
+        document.getElementById("saReject").addEventListener("click", openReject);
+        document.getElementById("saRejectCancel").addEventListener("click", closeReject);
+        rejectOverlay.addEventListener("click", function (e) {
+            if (e.target === rejectOverlay) closeReject();
+        });
+
+        // "To Approve"-> Close, Reject, Approve
+        // Approved / Completed... -> Close only
+        var statusEl = document.getElementById("mStatus");
+        var btnReject = document.getElementById("saReject");
+        var btnApprove = document.getElementById("saApprove");
+
+        function updateButtons() {
+            var s = (statusEl.textContent || "").toLowerCase().replace(/[\s\-_]+/g, "");
+            // hide Reject/Approve only for statuses that are already done
+            var finished = /approved|completed|ongoing|upcoming|rejected/.test(s);
+            btnReject.classList.toggle("sa-hide", finished);
+            btnApprove.classList.toggle("sa-hide", finished);
+        }
+
+        new MutationObserver(updateButtons).observe(statusEl, {
+            childList: true, characterData: true, subtree: true, attributes: true
+        });
+        // also re-check each time the pop-up opens
+        new MutationObserver(updateButtons).observe(overlay, {
+            attributes: true, attributeFilter: ["class"]
+        });
+        updateButtons();
+    })();
+</script>

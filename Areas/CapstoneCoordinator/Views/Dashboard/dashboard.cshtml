@@ -1,0 +1,181 @@
+@using System.Collections.Generic
+@using System.Linq
+@using Subsystem1.Areas.CapstoneCoordinator.Models
+@model CoordinatorData
+@{
+    ViewBag.Title = "Dashboard";
+}
+
+<link href="@Url.Content("~/Content/css/capstonecoordinator/schedulemanagement.css")?v=5.3" rel="stylesheet" type="text/css" />
+<link href="@Url.Content("~/Content/css/capstonecoordinator/dashboard.css")?v=2.6" rel="stylesheet" type="text/css" />
+
+<!-- Header Banner -->
+<div class="dashboard-header">
+    <div class="header-text">
+        <h1 class="page-title">Dashboard</h1>
+        <p class="welcome-text">Welcome back, @ViewBag.LastName!</p>
+    </div>
+    <div class="header-bg-icon">
+        <i class="fa fa-th-large"></i>
+    </div>
+</div>
+
+<!-- Dashboard Main Layout Grid -->
+<div class="dashboard-grid">
+    <!-- Left Column: Tables -->
+    <div class="dashboard-left-column">
+
+        <!-- To Submit Section -->
+        <div class="dashboard-card dashboard-table-card">
+            <div class="card-header-flex">
+                <h3 class="section-title">To Submit</h3>
+                <a href="@Url.Action("schedulemanagement", "ScheduleManagement")" class="view-all-link">View All</a>
+            </div>
+            <table class="dashboard-table to-submit-table">
+                <thead>
+                    <tr>
+                        <th>MANUSCRIPT</th>
+                        <th>PROJECT MANAGER</th>
+                        <th>ADVISER</th>
+                        <th>ROOM</th>
+                        <th>DATE</th>
+                        <th>TIME</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ var toSubmitRows = (List<SchedRow>)ViewBag.ToSubmit; }
+                    @if (!toSubmitRows.Any())
+                    {
+                        <tr class="empty-row"><td colspan="6" class="dashboard-empty">No records to show.</td></tr>
+                    }
+                    @foreach (var s in toSubmitRows)
+                    {
+                        <tr class="dashboard-clickable-row" data-id="@s.Id" tabindex="0" role="button" aria-label="Open schedule for @s.Title">
+                            <td class="dashboard-manuscript">
+                                <strong>@s.Title</strong>
+                                <small>@s.Badge</small>
+                            </td>
+                            <td>@(String.IsNullOrWhiteSpace(s.Author) ? "-" : s.Author)</td>
+                            <td>@(String.IsNullOrWhiteSpace(s.Adviser) ? "-" : s.Adviser)</td>
+                            <td>@(String.IsNullOrWhiteSpace(s.Room) ? "-" : s.Room)</td>
+                            <td>@s.SubmittedText</td>
+                            <td>@(String.IsNullOrWhiteSpace(s.Time) ? "-" : s.Time)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Upcoming Defenses Section -->
+        <div class="dashboard-card dashboard-table-card">
+            <div class="card-header-flex">
+                <h3 class="section-title">Upcoming Defenses</h3>
+                <a href="@Url.Action("defenseschedule", "DefenseSchedule")" class="view-all-link">View All</a>
+            </div>
+            <table class="dashboard-table upcoming-defenses-table">
+                <thead>
+                    <tr>
+                        <th>MANUSCRIPT</th>
+                        <th>PROJECT MANAGER</th>
+                        <th>ADVISER</th>
+                        <th>ROOM</th>
+                        <th>DATE</th>
+                        <th>TIME</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Upcoming.Any())
+                    {
+                        <tr class="empty-row"><td colspan="6" class="dashboard-empty">No records to show.</td></tr>
+                    }
+                    @foreach (var d in Model.Upcoming.Take(3))
+                    {
+                        <tr class="dashboard-clickable-row" data-id="@d.Id" data-status="@d.Status" tabindex="0" role="button" aria-label="Open defense schedule for @d.Title">
+                            <td class="dashboard-manuscript">
+                                <strong>@d.Title</strong>
+                                <small>@d.Badge</small>
+                            </td>
+                            <td>@(String.IsNullOrWhiteSpace(d.Author) ? "-" : d.Author)</td>
+                            <td>@(String.IsNullOrWhiteSpace(d.Adviser) ? "-" : d.Adviser)</td>
+                            <td>@(String.IsNullOrWhiteSpace(d.Room) ? "-" : d.Room)</td>
+                            <td>@d.DateText</td>
+                            <td>@d.TimeText</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- Right Column: Metrics & Activities -->
+    <div class="dashboard-right-column">
+
+        <!-- Metric Cards Row -->
+        <div class="metrics-row">
+            <a class="metric-card total-defense-card dashboard-metric-link" href="@Url.Action("defenseschedule", "DefenseSchedule")" aria-label="View Defense Schedule">
+                <div class="metric-title">TOTAL DEFENSES</div>
+                <div class="metric-value">@Model.TotalDefenses</div>
+                <div class="metric-subtitle">Across all buildings</div>
+                <div class="metric-icon"><i class="fa-solid fa-door-open"></i></div>
+            </a>
+            <a class="metric-card under-review-card dashboard-metric-link" href="@Url.Action("conflictresult", "ConflictResult")" aria-label="View Under Review">
+                <div class="metric-title">UNDER REVIEW</div>
+                <div class="metric-value">@Model.UnderReview</div>
+                <div class="metric-subtitle">Across all buildings</div>
+                <div class="metric-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            </a>
+        </div>
+
+        <!-- Recent Activities Section -->
+        <div class="dashboard-card recent-activities-card">
+            <div class="card-header-flex recent-activities-header">
+                <h3 class="section-title">RECENT ACTIVITIES</h3>
+            </div>
+            <table id="coordinatorRecentActivitiesTable" class="dashboard-table activity-table dashboard-recent-activity">
+                <colgroup><col class="recent-date-column" style="width:120px" /><col /></colgroup>
+                <thead>
+                    <tr>
+                        <th>DATE</th>
+                        <th>ACTIVITY</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.Recent)
+                    {
+                        <tr>
+                            <td class="recent-date-cell"><span class="recent-date-main">@a.At.ToString("MM-dd-yyyy", System.Globalization.CultureInfo.InvariantCulture)</span><span class="recent-date-time">@a.At.ToString("h:mm tt", System.Globalization.CultureInfo.InvariantCulture)</span></td>
+                            <td class="recent-activity-text">@a.Text</td>
+                        </tr>
+                    }
+                    @for (int k = Model.Recent.Count; k < 4; k++)
+                    {
+                        <tr class="empty-row"><td colspan="2"></td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+@* "View" opens the schedule pop-up right here (no page change) *@
+@Html.Partial("_ScheduleModal", Model)
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="@Url.Content("~/Scripts/coordinator-schedule-modal.js")?v=2.0"></script>
+<script>
+    (function () {
+        document.addEventListener("click", function (e) {
+            var row = e.target.closest ? e.target.closest("tr.dashboard-clickable-row[data-id]") : null;
+            if (row && window.CCSchedule) CCSchedule.open(row.getAttribute("data-id"), row.getAttribute("data-status") || "");
+        });
+        document.addEventListener("keydown", function (e) {
+            var row = e.target.closest ? e.target.closest("tr.dashboard-clickable-row[data-id]") : null;
+            if (row && (e.key === "Enter" || e.key === " ")) {
+                e.preventDefault();
+                if (window.CCSchedule) CCSchedule.open(row.getAttribute("data-id"), row.getAttribute("data-status") || "");
+            }
+        });
+    })();
+</script>
