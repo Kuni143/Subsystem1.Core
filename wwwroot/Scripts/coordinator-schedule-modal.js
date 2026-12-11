@@ -228,6 +228,20 @@
                 input.setAttribute('list', 'facultyList');
                 input.setAttribute('placeholder', 'Panelist ' + (i + 1));
                 input.setAttribute('aria-label', 'Panelist name');
+                // A datalist only lists names that match what is typed, so a filled box shows just its own name.
+                // On focus the box is emptied (the name stays as the greyed hint) so the whole faculty list shows;
+                // if nothing is picked or typed, the old name comes back when the box loses focus.
+                input.addEventListener('focus', function () {
+                    if (input.value) {
+                        input.setAttribute('data-prev', input.value);
+                        input.setAttribute('placeholder', input.value);
+                        input.value = '';
+                    }
+                });
+                input.addEventListener('blur', function () {
+                    if (!input.value.trim() && input.getAttribute('data-prev')) input.value = input.getAttribute('data-prev');
+                    input.removeAttribute('data-prev');
+                });
                 row.appendChild(input);
             } else {
                 var name = document.createElement('span');
