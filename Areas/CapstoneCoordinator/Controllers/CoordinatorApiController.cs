@@ -132,8 +132,8 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Controllers
 
                 // What the coordinator reads in the pop-up: the in-app reminder AND what happened to the e-mails.
                 string emailLine = emailed == waiting.Count
-                    ? " Email sent to " + emailed + " of " + waiting.Count + "."
-                    : " Email sent to " + emailed + " of " + waiting.Count + "."
+                    ? " E-mail sent to " + emailed + " of " + waiting.Count + "."
+                    : " E-mail sent to " + emailed + " of " + waiting.Count + "."
                         + (emailProblem != null ? " " + emailProblem : "")
                         + (noAddress > 0 ? " " + noAddress + " project manager" + (noAddress == 1 ? " has" : "s have") + " no e-mail address on file: " + String.Join(", ", noAddressNames) + "." : "");
 

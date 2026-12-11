@@ -12,9 +12,9 @@
 
     <div class="sa-card dean-audit-card" data-pager-wrap>
         <table class="sa-table dean-audit-table" data-pager data-pager-noun="events">
-            <colgroup><col class="audit-date-col" /><col class="audit-module-col" /><col class="audit-actor-col" /><col class="audit-action-col" /><col class="audit-target-col" /><col class="audit-details-col" /></colgroup>
+            <colgroup><col class="audit-date-col" /><col class="audit-actor-col" /><col class="audit-action-col" /><col class="audit-target-col" /><col class="audit-details-col" /></colgroup>
             <thead>
-                <tr><th>Date / Time</th><th>Module</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th></tr>
+                <tr><th>Date / Time</th><th>Performed By</th><th>Action</th><th>Target</th><th>Details</th></tr>
             </thead>
             <tbody>
                 @if (events != null && events.Count > 0)
@@ -23,8 +23,7 @@
                     {
                         <tr>
                             <td>@(e.Contains("at") && e["at"].IsBsonDateTime ? e["at"].ToUniversalTime().ToLocalTime().ToString("MMM d, yyyy h:mm tt") : "—")</td>
-                            <td>@(e.Contains("auditSource") ? e["auditSource"].ToString() : "Dean")</td>
-                            <td>@(e.Contains("actor") ? e["actor"].ToString() : "")</td>
+                            <td>@(e.Contains("actor") && e["actor"].ToString() != "" ? e["actor"].ToString() : (e.Contains("auditSource") ? e["auditSource"].ToString() : "Dean"))</td>
                             <td>@(e.Contains("action") ? e["action"].ToString() : "")</td>
                             <td>@(e.Contains("target") ? e["target"].ToString() : "")</td>
                             <td>@(e.Contains("details") ? e["details"].ToString() : "")</td>
@@ -33,7 +32,7 @@
                 }
                 else
                 {
-                    <tr><td colspan="6" class="sa-empty">No audit events have been recorded yet.</td></tr>
+                    <tr><td colspan="5" class="sa-empty">No audit events have been recorded yet.</td></tr>
                 }
             </tbody>
         </table>

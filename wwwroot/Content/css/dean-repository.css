@@ -2852,24 +2852,20 @@
         width: 16%;
     }
 
-    .dean-audit-table .audit-module-col {
-        width: 11%;
-    }
-
     .dean-audit-table .audit-actor-col {
-        width: 12%;
+        width: 17%;
     }
 
     .dean-audit-table .audit-action-col {
-        width: 11%;
+        width: 14%;
     }
 
     .dean-audit-table .audit-target-col {
-        width: 20%;
+        width: 22%;
     }
 
     .dean-audit-table .audit-details-col {
-        width: 30%;
+        width: 31%;
     }
 
     .dean-audit-table th,
