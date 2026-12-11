@@ -240,7 +240,7 @@
                 row.appendChild(name);
             }
 
-            if (p) {   // percentage, match level and role are read-only (worked out by the system)
+            if (p && !editing) {   // percentage, match level and role are read-only (worked out by the system); hidden while editing the names
                 var wrap = document.createElement('span');
                 wrap.className = 'match-wrap';
                 var pct = document.createElement('span');
@@ -254,11 +254,13 @@
                 row.appendChild(wrap);
             }
 
-            var decision = document.createElement('span');
-            decision.className = 'panelist-decision ' + String(p && p.status || 'Pending').toLowerCase();
-            decision.textContent = p && p.status ? p.status : 'Pending';
-            if (p && p.responseReason) decision.title = 'Rejection reason: ' + p.responseReason;
-            row.appendChild(decision);
+            if (!editing) {
+                var decision = document.createElement('span');
+                decision.className = 'panelist-decision ' + String(p && p.status || 'Pending').toLowerCase();
+                decision.textContent = p && p.status ? p.status : 'Pending';
+                if (p && p.responseReason) decision.title = 'Rejection reason: ' + p.responseReason;
+                row.appendChild(decision);
+            }
             list.appendChild(row);
         }
     }

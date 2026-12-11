@@ -1236,7 +1236,7 @@
 
 .sa-panel-row {
     display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 96px;
+    grid-template-columns: minmax(0, 1.7fr) minmax(170px, 1fr) 80px;
     align-items: center;
     column-gap: 16px;
     padding: 0;

@@ -4,14 +4,17 @@
     .manuscript-keywords[hidden] { display: none; }
     .manuscript-keywords .kw-label { font-size: 11px; font-weight: 700; color: #596b84; letter-spacing: .4px; text-transform: uppercase; margin-right: 2px; }
     .manuscript-keywords .kw-chip { display: inline-block; padding: 3px 10px; border-radius: 999px; border: 1px solid #d5dceb; background: #f1f5f9; color: #334155; font-size: 11px; font-weight: 600; }
-    .panelist-head, .panelist-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 96px; align-items: center; column-gap: 16px; }
+    .panelist-head, .panelist-row { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(170px, 1fr) 80px; align-items: center; column-gap: 16px; }
     .panelist-head { justify-content: initial; }
     .panelist-head > span:nth-child(2) { text-align: center; }
     .match-wrap { justify-self: center; justify-content: center; }
     .match-pill { width: 52px !important; font-size: 8px !important; }
     /* editing: one full-width text box per panelist (the row has no match/status cells) */
+    /* editing names: only the text boxes show; Expertise Match and Status come back once the check is clicked */
+    .panelists-panel.editing .panelist-head { display: none; }
     .panelist-row.panelist-row-edit { display: block; }
-    .panelist-row.panelist-row-edit .panelist-input { display: block; width: 100%; height: 34px; margin: 0; padding: 0 12px; font-size: 12.5px; }
+    .panelist-row .panelist-input { width: 100%; box-sizing: border-box; height: 34px; margin: 0; padding: 0 12px; font-size: 12.5px; }
+    .panelist-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .panelist-head > span:nth-child(3) { text-align: center; }
     .panelist-decision { justify-self: center; min-width: 58px; text-align: center; padding: 3px 7px; border-radius: 999px; font-size: 9px; font-weight: 700; white-space: nowrap; }
     .panelist-decision.accepted { color: #087443; background: #e7f6ee; }
