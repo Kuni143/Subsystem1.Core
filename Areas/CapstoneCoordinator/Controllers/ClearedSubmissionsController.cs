@@ -46,7 +46,7 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Controllers
             if (!String.IsNullOrWhiteSpace(program)) items = items.Where(item => String.Equals(item.Program, program, StringComparison.OrdinalIgnoreCase)).ToList();
             if (!String.IsNullOrWhiteSpace(status)) items = items.Where(item => String.Equals(StatusOf(item), status, StringComparison.OrdinalIgnoreCase)).ToList();
             if (!String.IsNullOrWhiteSpace(adviser)) items = items.Where(item => String.Equals(item.Adviser, adviser, StringComparison.OrdinalIgnoreCase)).ToList();
-            if (year.HasValue) items = items.Where(item => SyStart(item.FiledAt ?? item.DisseminatedAt) == year.Value).ToList();
+            if (year.HasValue) items = items.Where(item => Subsystem1.Areas.Dean.Controllers.RepositoryController.SyStart(item.FiledAt ?? item.DisseminatedAt) == year.Value).ToList();
             if (sort == "oldest") items = items.OrderBy(item => item.FiledAt ?? item.DisseminatedAt).ToList();
             else if (sort == "title") items = items.OrderBy(item => item.Title, StringComparer.OrdinalIgnoreCase).ToList();
             else items = items.OrderByDescending(item => item.FiledAt ?? item.DisseminatedAt).ToList();
