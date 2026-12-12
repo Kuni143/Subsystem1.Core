@@ -17,7 +17,7 @@
             emptyText: 'No schedules found',
             pageSize: 8,
             noun: 'titles',
-            filters: { program: true, section: true, status: ['Submitted', 'To be submitted', 'No manuscript'], adviser: true }
+            filters: { program: true, section: true, status: ['Submitted', 'To be submitted', 'Rejected', 'No manuscript'], adviser: true }
         },
         {
             tableId: 'assessmentCasesTable',

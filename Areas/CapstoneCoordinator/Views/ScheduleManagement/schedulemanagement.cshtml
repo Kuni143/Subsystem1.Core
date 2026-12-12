@@ -5,7 +5,7 @@
     ViewBag.Title = "Manuscript Management";
 }
 
-<link href="@Url.Content("~/Content/css/capstonecoordinator/schedulemanagement.css")?v=5.3.1" rel="stylesheet" type="text/css" />
+<link href="@Url.Content("~/Content/css/capstonecoordinator/schedulemanagement.css")?v=5.4" rel="stylesheet" type="text/css" />
 
 <!-- Header Banner -->
 <div class="dashboard-header">
@@ -13,6 +13,10 @@
         <h1 class="page-title">Manuscript Management</h1>
         <p class="welcome-text">View manuscripts and open a row to see or edit its schedule</p>
     </div>
+    <button type="button" class="btn-notify-pm" id="btnNotifyPm">
+        <i class="fa-solid fa-bell"></i>
+        <span>Notify PM</span>
+    </button>
     <div class="header-bg-icon">
         <i class="fa fa-file-lines"></i>
     </div>
@@ -65,12 +69,6 @@
                 <i class="fa-solid fa-chevron-down chevron"></i>
             </div>
         </div>
-
-        <!-- Notify PM Button -->
-        <button type="button" class="btn-notify-pm" id="btnNotifyPm">
-            <i class="fa-solid fa-bell"></i>
-            <span>Notify PM</span>
-        </button>
     </div>
 </div>
 
@@ -119,7 +117,7 @@
                     </td>
                     <td class="date-cell">@s.SubmittedText</td>
                     <td class="status-cell">
-                        <span class="status-badge @(s.StatusLabel == "Submitted" ? "submitted" : s.StatusLabel == "No manuscript" ? "no-manuscript" : "to-submit")">@s.StatusLabel</span>
+                        <span class="status-badge @(s.StatusLabel == "Submitted" ? "submitted" : s.StatusLabel == "No manuscript" ? "no-manuscript" : s.StatusLabel == "Rejected" ? "rejected" : "to-submit")">@s.StatusLabel</span>
                     </td>
                 </tr>
             }
@@ -135,9 +133,9 @@
 
 @Html.Partial("_ScheduleModal", Model)
 
-<script src="@Url.Content("~/Scripts/capstonecoordinator-app.js")?v=9.5.1"></script>
+<script src="@Url.Content("~/Scripts/capstonecoordinator-app.js")?v=9.5.1.1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="@Url.Content("~/Scripts/coordinator-schedule-modal.js")?v=2.1.1.1.1.1"></script>
+<script src="@Url.Content("~/Scripts/coordinator-schedule-modal.js")?v=2.1.1.1.1.1.1"></script>
 <script>
     (function () {
         // clicking a row opens the pop-up of its schedule (the data comes from the database)

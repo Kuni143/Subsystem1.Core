@@ -6,7 +6,7 @@
 
     var LOGIN_URL = '/Auth/Login/login';
     var PANEL_SIZE = 3;
-    var STATUS_LABELS = { 'to-submit': 'To Submit', 'under-review': 'Under Review', 'submitted': 'Submitted' };
+    var STATUS_LABELS = { 'to-submit': 'To Submit', 'under-review': 'Under Review', 'submitted': 'Submitted', 'rejected': 'Rejected' };
     var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
     var overlay = document.getElementById('scheduleModal');

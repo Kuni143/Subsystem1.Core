@@ -165,6 +165,22 @@ body {
     transition: background 0.2s ease;
 }
 
+    /* Notify PM sits at the right of the page header, so the search bar can use the full row */
+    .dashboard-header .btn-notify-pm {
+        position: absolute;
+        right: 40px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 2;
+        height: 42px;
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 255, 255, 0.55);
+    }
+
+    .dashboard-header .btn-notify-pm:hover {
+        background: rgba(255, 255, 255, 0.24);
+    }
+
     .btn-notify-pm:hover {
         background: #374A60;
     }

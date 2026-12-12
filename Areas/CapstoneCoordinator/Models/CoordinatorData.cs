@@ -40,6 +40,7 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Models
             get
             {
                 if (!HasManuscript) return "No manuscript";   // the student has not submitted a manuscript yet
+                if (Status == "rejected") return "Rejected";   // same word the schedule pop-up shows
                 return Status == "submitted" || Status == "under-review"
                     ? "Submitted"
                     : "To be submitted";
@@ -588,7 +589,7 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Models
                 // "To be submitted" first, then "Submitted", then project managers with no manuscript;
                 // the most recently submitted manuscript comes first inside each group.
                 data.Schedules = data.Schedules
-                    .OrderBy(row => row.StatusLabel == "To be submitted" ? 0 : row.StatusLabel == "Submitted" ? 1 : 2)
+                    .OrderBy(row => row.StatusLabel == "To be submitted" || row.StatusLabel == "Rejected" ? 0 : row.StatusLabel == "Submitted" ? 1 : 2)
                     .ThenByDescending(row => row.SubmittedAt.HasValue)
                     .ThenByDescending(row => row.SubmittedAt)
                     .ThenBy(row => row.Author, StringComparer.OrdinalIgnoreCase)
@@ -856,7 +857,7 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Models
                 Str(d, "projectManagerId"),
                 titleText);
 
-            string status = CoDb.CoStatus(d) ?? "submitted";
+            string status = CoDb.CoStatus(d) ?? "to-submit";
 
             string program = CoDb.ProgramCode(
                 Str(d, "program") != "" ? Str(d, "program") : (t == null ? "" : Str(t, "program")));
