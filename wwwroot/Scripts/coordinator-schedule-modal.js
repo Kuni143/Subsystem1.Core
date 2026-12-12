@@ -231,16 +231,17 @@
                 // A datalist only lists names that match what is typed, so a filled box shows just its own name.
                 // On focus the box is emptied (the name stays as the greyed hint) so the whole faculty list shows;
                 // if nothing is picked or typed, the old name comes back when the box loses focus.
+                // (`var input` is shared by every loop pass, so the handlers use `this` – the box that was clicked)
                 input.addEventListener('focus', function () {
-                    if (input.value) {
-                        input.setAttribute('data-prev', input.value);
-                        input.setAttribute('placeholder', input.value);
-                        input.value = '';
+                    if (this.value) {
+                        this.setAttribute('data-prev', this.value);
+                        this.setAttribute('placeholder', this.value);
+                        this.value = '';
                     }
                 });
                 input.addEventListener('blur', function () {
-                    if (!input.value.trim() && input.getAttribute('data-prev')) input.value = input.getAttribute('data-prev');
-                    input.removeAttribute('data-prev');
+                    if (!this.value.trim() && this.getAttribute('data-prev')) this.value = this.getAttribute('data-prev');
+                    this.removeAttribute('data-prev');
                 });
                 row.appendChild(input);
             } else {
