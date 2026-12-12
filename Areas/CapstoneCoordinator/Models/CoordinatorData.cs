@@ -296,6 +296,7 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Models
             var buildingOfRoom = PlanContext.BuildingNamesByRoom(out availableRooms);
 
             List<BsonDocument> docs = Schedules().Find(new BsonDocument()).ToList();
+            List<BsonDocument> everyScheduleDoc = docs;   // before the list is narrowed: a manuscript's real schedule may be dropped from it
 
             List<BsonDocument> subsystem2Manuscripts = new List<BsonDocument>();
             List<BsonDocument> rosterManuscripts = new List<BsonDocument>();
@@ -540,9 +541,21 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Models
                             (managerManuscripts.Count == 1 && row.Type == manuscriptType));
                         if (alreadyListed) continue;
 
+                        // A schedule for this manuscript already exists (e.g. it was submitted to the Dean) but did not
+                        // make it into the list above: show its real status instead of "To be submitted".
+                        BsonDocument existingSchedule = everyScheduleDoc
+                            .Where(sd => Str(sd, "titleId") != "" &&
+                                         (String.Equals(Str(sd, "titleId"), manuscriptId, StringComparison.OrdinalIgnoreCase) ||
+                                          String.Equals(Str(sd, "titleId"), Str(manuscript, "subsystem2Id"), StringComparison.OrdinalIgnoreCase)) &&
+                                         CoDb.CoStatus(sd) != null)
+                            .OrderByDescending(sd => CoDb.CoStatus(sd) == "submitted" ? 1 : 0)
+                            .ThenByDescending(sd => Stamp(sd, "updatedAt") ?? Stamp(sd, "createdAt") ?? DateTime.MinValue)
+                            .FirstOrDefault();
+                        string existingStatus = existingSchedule == null ? null : CoDb.CoStatus(existingSchedule);
+
                         data.Schedules.Add(new SchedRow
                         {
-                            Id = "roster-" + FirstText(Str(manuscript, "subsystem2Id"), managerId),
+                            Id = existingSchedule != null ? DocId(existingSchedule) : "roster-" + FirstText(Str(manuscript, "subsystem2Id"), managerId),
                             ProjectManagerId = managerId,
                             ManuscriptRecordId = manuscriptId,
                             Title = Str(manuscript, "title"),
@@ -555,8 +568,9 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Models
                             SchoolYear = Stamp(manuscript, "submittedAt").HasValue
                                 ? Subsystem1.Data.SchoolYear.Of(Stamp(manuscript, "submittedAt").Value)
                                 : "",
-                            Status = "to-submit",
-                            HasSchedule = false,
+                            Status = existingStatus ?? "to-submit",
+                            HasSchedule = existingSchedule != null,
+                            Declined = existingStatus == "rejected",
                             HasManuscript = true,
                             Schedulable = subsystem2ById.ContainsKey(manuscriptId)
                         });
