@@ -430,7 +430,7 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Controllers
                 using (var upstream = (HttpWebResponse)await request.GetResponseAsync())
                 using (Stream input = upstream.GetResponseStream())
                 {
-                    Response.Headers["Cache-Control"] = "no-store";
+                    Response.Headers["Cache-Control"] = "private, max-age=600";   // the same manuscript opens instantly the second time
                     Response.ContentType = "application/pdf";
                     Response.Headers.Append("Content-Disposition", "inline; filename=manuscript.pdf");
                     Response.Headers.Append("X-Content-Type-Options", "nosniff");

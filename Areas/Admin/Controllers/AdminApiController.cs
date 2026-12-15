@@ -593,12 +593,23 @@ namespace Subsystem1.Areas.Admin.Controllers
             }
         }
 
+        // The dashboard reads the whole system (it took ~16 s on the hosted site). Re-opening or refreshing it within
+        // 20 seconds reuses the last result; after that it is loaded fresh again.
+        private static readonly object DashboardGate = new object();
+        private static object dashboardCache;
+        private static DateTime dashboardCacheAt = DateTime.MinValue;
+
         [HttpGet]
         public ActionResult dashboardState()
         {
             try
             {
                 Response.Headers["Cache-Control"] = "no-store";
+                lock (DashboardGate)
+                {
+                    if (dashboardCache != null && (DateTime.UtcNow - dashboardCacheAt).TotalSeconds < 20)
+                        return Json(new { success = true, dashboard = dashboardCache });
+                }
                 var coordinator = Subsystem1.Areas.CapstoneCoordinator.Models.CoordinatorData.Load(false, false, false, false);
                 var dean = Subsystem1.Areas.Dean.Models.DeanData.Dashboard();
                 var dashboard = new
@@ -656,6 +667,7 @@ namespace Subsystem1.Areas.Admin.Controllers
                     })).GroupBy(s => s.id).Select(g => g.First()).Take(3).ToList(),
                     roomSummary = Subsystem1.Areas.CampusDirector.Controllers.CampusDirectorApiController.DashboardSummaryData()
                 };
+                lock (DashboardGate) { dashboardCache = dashboard; dashboardCacheAt = DateTime.UtcNow; }
                 return Json(new { success = true, dashboard = dashboard });
             }
             catch (Exception ex)

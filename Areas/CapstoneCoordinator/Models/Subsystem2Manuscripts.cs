@@ -50,6 +50,8 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Models
         {
             var records = new List<Record>();
             var ownerFilter = Builders<BsonDocument>.Filter.Eq("subsystem2Owner", "DigitalRevisionAndPanelApproval");
+            // One read of the accounts for the whole list (it used to query the users collection once per manuscript).
+            Dictionary<string, string> userByStudentNumber = StudentUserIds();
             foreach (BsonDocument submission in Collection().Find(ownerFilter).ToList())
             {
                 BsonDocument state = Document(submission, "subsystem2Data");
@@ -66,7 +68,9 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Models
                 if (subsystem2Id == "") continue;
 
                 string studentNumber = First(manuscript, "StudentId", submission, "studentId");
-                string userId = StudentUserId(studentNumber);
+                string userId = "";
+                if (!String.IsNullOrWhiteSpace(studentNumber)) userByStudentNumber.TryGetValue(studentNumber, out userId);
+                userId = userId ?? "";
                 string submittedById = AnyStr(submission, "submittedById");
 
                 BsonValue managerValue = Value(submission, "projectManagerId");
@@ -960,6 +964,23 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Models
             }
             Guid id;
             return Guid.TryParse(value.ToString(), out id) ? id.ToString("D") : "";
+        }
+
+        // student number (studentId / studentID / idNumber) -> account id; the first account found for a number wins
+        private static Dictionary<string, string> StudentUserIds()
+        {
+            var map = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (BsonDocument user in Users().Find(new BsonDocument()).ToList())
+            {
+                string accountId = DocId(user);
+                foreach (string field in new[] { "studentId", "studentID", "idNumber" })
+                {
+                    BsonValue v;
+                    if (user.TryGetValue(field, out v) && v != null && v.IsString && v.AsString != "" && !map.ContainsKey(v.AsString))
+                        map[v.AsString] = accountId;
+                }
+            }
+            return map;
         }
 
         private static string StudentUserId(string studentNumber)
