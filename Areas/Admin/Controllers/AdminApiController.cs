@@ -83,28 +83,11 @@ namespace Subsystem1.Areas.Admin.Controllers
         public string Id { get; set; }
     }
 
-    public class TagDto
-    {
-        public string Id { get; set; }
-        public string Name { get; set; }
-        public string Description { get; set; }
-        public string Status { get; set; }
-    }
-
-    public class FacultyDto
-    {
-        public string Id { get; set; }
-        public List<string> Expertise { get; set; }
-    }
-
     // ------------------------------------------------------------------
-    // JSON API used by the four Admin pages:
+    // JSON API used by the Admin pages:
     //   /Admin/AdminApi/state        (GET)  everything the pages need
     //   /Admin/AdminApi/saveUser     (POST) create or edit a user
     //   /Admin/AdminApi/deleteUser   (POST)
-    //   /Admin/AdminApi/saveTag      (POST) create or edit an expertise tag
-    //   /Admin/AdminApi/deleteTag    (POST)
-    //   /Admin/AdminApi/saveFaculty  (POST) set a faculty member's tags
     //
     // Collections used in Sia_set1_db:
     //   users, expertise_tags (new), admin_activity (new)
@@ -234,7 +217,9 @@ namespace Subsystem1.Areas.Admin.Controllers
         {
             BsonValue v;
             var list = new List<string>();
-            if (d.TryGetValue("expertise", out v) && v != null && v.IsBsonArray)
+            if (!(d.TryGetValue("expertiseTags", out v) && v != null && v.IsBsonArray && v.AsBsonArray.Count > 0))
+                d.TryGetValue("expertise", out v);
+            if (v != null && v.IsBsonArray)
             {
                 foreach (BsonValue item in v.AsBsonArray)
                 {
@@ -1106,7 +1091,7 @@ namespace Subsystem1.Areas.Admin.Controllers
                             .Distinct(StringComparer.OrdinalIgnoreCase)
                             .ToList();
 
-                        doc["expertise"] = new BsonArray(chosen);
+                        doc["expertiseTags"] = new BsonArray(chosen);
                     }
 
                     users.InsertOne(doc);
@@ -1152,6 +1137,7 @@ namespace Subsystem1.Areas.Admin.Controllers
                 if (!isFaculty)
                 {
                     changes.Add(b.Unset("expertise"));
+                    changes.Add(b.Unset("expertiseTags"));
                 }
 
                 users.UpdateOne(Builders<BsonDocument>.Filter.Eq("_id", oid), b.Combine(changes));
@@ -1202,188 +1188,6 @@ namespace Subsystem1.Areas.Admin.Controllers
                 string label = RoleLabel(key) == key ? Str(doc, "role") : RoleLabel(key);
                 Log("Account deleted: " + PlainName(doc) + " (" + label + ")", "delete", "user");
                 return Ok("Account deleted.");
-            }
-            catch (Exception ex)
-            {
-                return Error(ex);
-            }
-        }
-
-        // ======================= EXPERTISE TAGS ======================
-
-        [HttpPost]
-        public ActionResult saveTag(TagDto dto)
-        {
-            try
-            {
-                if (dto == null) return Fail("No data received.");
-
-                string name = Clean(dto.Name);
-                string desc = Clean(dto.Description);
-                if (name == "" || desc == "") return Fail("Please fill in the tag name and description.");
-                if (name.Length > 60) return Fail("Tag name is too long (60 characters max).");
-                if (desc.Length > 300) return Fail("Description is too long (300 characters max).");
-
-                var tags = Tags();
-                var all = AllTags();
-
-                bool isEdit = Clean(dto.Id) != "";
-                ObjectId oid = ObjectId.Empty;
-                BsonDocument existing = null;
-
-                if (isEdit)
-                {
-                    if (!ObjectId.TryParse(dto.Id, out oid)) return Fail("Expertise tag not found.");
-                    existing = tags.Find(Builders<BsonDocument>.Filter.Eq("_id", oid)).FirstOrDefault();
-                    if (existing == null) return Fail("Expertise tag not found.");
-                }
-                string selfId = isEdit ? oid.ToString() : "";
-
-                if (all.Any(t => DocId(t) != selfId
-                    && string.Equals(Str(t, "name").Trim(), name, StringComparison.OrdinalIgnoreCase)))
-                {
-                    return Fail("An expertise tag with that name already exists.");
-                }
-
-                DateTime now = DateTime.UtcNow;
-
-                if (!isEdit)
-                {
-                    tags.InsertOne(new BsonDocument
-                    {
-                        { "name", name },
-                        { "description", desc },
-                        { "status", "active" },
-                        { "createdAt", now },
-                        { "updatedAt", now }
-                    });
-                    Log("New Expertise Tag created: " + name, "create", "tag");
-                    return Ok("Expertise tag created.");
-                }
-
-                string status = string.Equals(Clean(dto.Status), "inactive", StringComparison.OrdinalIgnoreCase)
-                    ? "inactive" : "active";
-                string oldName = Str(existing, "name");
-
-                var tu = Builders<BsonDocument>.Update;
-                tags.UpdateOne(
-                    Builders<BsonDocument>.Filter.Eq("_id", oid),
-                    tu.Combine(
-                        tu.Set("name", name),
-                        tu.Set("description", desc),
-                        tu.Set("status", status),
-                        tu.Set("updatedAt", now)));
-
-                // Keep faculty profiles in sync with the renamed tag.
-                if (oldName != name)
-                {
-                    var users = Users();
-                    var affected = users.Find(Builders<BsonDocument>.Filter.Eq("expertise", oldName)).ToList();
-                    foreach (BsonDocument u in affected)
-                    {
-                        var renamed = ExpertiseOf(u)
-                            .Select(n => n == oldName ? name : n)
-                            .Distinct()
-                            .ToList();
-                        users.UpdateOne(
-                            Builders<BsonDocument>.Filter.Eq("_id", u["_id"]),
-                            Builders<BsonDocument>.Update.Set("expertise", new BsonArray(renamed)));
-                    }
-                }
-
-                // An inactive tag cannot be assigned, so take it off every profile.
-                if (status == "inactive")
-                {
-                    Users().UpdateMany(
-                        Builders<BsonDocument>.Filter.Eq("expertise", name),
-                        Builders<BsonDocument>.Update.Pull("expertise", name));
-                }
-
-                Log("Expertise Tag modified: " + name, "edit", "tag");
-                return Ok("Expertise tag updated.");
-            }
-            catch (Exception ex)
-            {
-                return Error(ex);
-            }
-        }
-
-        [HttpPost]
-        public ActionResult deleteTag(IdDto dto)
-        {
-            try
-            {
-                ObjectId oid;
-                if (dto == null || !ObjectId.TryParse(Clean(dto.Id), out oid))
-                {
-                    return Fail("Expertise tag not found.");
-                }
-
-                var tags = Tags();
-                var doc = tags.Find(Builders<BsonDocument>.Filter.Eq("_id", oid)).FirstOrDefault();
-                if (doc == null) return Fail("Expertise tag not found.");
-
-                string name = Str(doc, "name");
-
-                tags.DeleteOne(Builders<BsonDocument>.Filter.Eq("_id", oid));
-
-                Users().UpdateMany(
-                    Builders<BsonDocument>.Filter.Eq("expertise", name),
-                    Builders<BsonDocument>.Update.Pull("expertise", name));
-
-                Log("Expertise Tag deleted: " + name, "delete", "tag");
-                return Ok("Expertise tag deleted.");
-            }
-            catch (Exception ex)
-            {
-                return Error(ex);
-            }
-        }
-
-        // ======================= FACULTY PROFILE =====================
-
-        [HttpPost]
-        public ActionResult saveFaculty(FacultyDto dto)
-        {
-            try
-            {
-                ObjectId oid;
-                if (dto == null || !ObjectId.TryParse(Clean(dto.Id), out oid))
-                {
-                    return Fail("Faculty member not found.");
-                }
-
-                var users = Users();
-                var doc = users.Find(Builders<BsonDocument>.Filter.Eq("_id", oid)).FirstOrDefault();
-                if (doc == null) return Fail("Faculty member not found.");
-                if (!IsFacultyKey(RoleKey(Str(doc, "role"))))
-                {
-                    return Fail("Only panelists and advisers have expertise tags.");
-                }
-
-                var activeNames = AllTags()
-                    .Where(t => Str(t, "status") != "inactive")
-                    .Select(t => Str(t, "name"))
-                    .ToList();
-
-                // Only existing, active tags are saved (canonical spelling from the tag list).
-                var chosen = new List<string>();
-                foreach (string raw in dto.Expertise ?? new List<string>())
-                {
-                    string match = activeNames.FirstOrDefault(
-                        n => string.Equals(n, Clean(raw), StringComparison.OrdinalIgnoreCase));
-                    if (match != null && !chosen.Contains(match)) chosen.Add(match);
-                }
-
-                var fu = Builders<BsonDocument>.Update;
-                users.UpdateOne(
-                    Builders<BsonDocument>.Filter.Eq("_id", oid),
-                    fu.Combine(
-                        fu.Set("expertise", new BsonArray(chosen)),
-                        fu.Set("updatedAt", DateTime.UtcNow)));
-
-                Log("Faculty profile updated: " + PlainName(doc), "edit", "user");
-                return Ok("Faculty profile updated.");
             }
             catch (Exception ex)
             {

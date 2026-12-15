@@ -177,10 +177,15 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Models
         public static List<string> Expertise(BsonDocument user)
         {
             var list = new List<string>();
+            // the expertise match uses users.expertiseTags; the older "expertise" field is only a fallback
             BsonValue ev;
-            if (user.TryGetValue("expertise", out ev) && ev != null && ev.IsBsonArray)
+            if (!(user.TryGetValue("expertiseTags", out ev) && ev != null && ev.IsBsonArray && ev.AsBsonArray.Count > 0))
+                user.TryGetValue("expertise", out ev);
+            if (ev != null && ev.IsBsonArray)
             {
-                foreach (BsonValue k in ev.AsBsonArray) if (k.IsString && k.AsString.Trim() != "") list.Add(k.AsString.Trim());
+                foreach (BsonValue k in ev.AsBsonArray)
+                    if (k.IsString && k.AsString.Trim() != "" && !list.Contains(k.AsString.Trim(), StringComparer.OrdinalIgnoreCase))
+                        list.Add(k.AsString.Trim());
             }
             return list;
         }

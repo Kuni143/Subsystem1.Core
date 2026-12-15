@@ -55,7 +55,7 @@
         return list.slice(start, end);
     }
     function renderAdminPage(key) {
-        if (key === 'users') renderUsers(); else if (key === 'faculty') renderFaculty(); else if (key === 'tags') renderTags();
+        if (key === 'users') renderUsers();;
     }
 
     /* ---------------------------------------------------------------
@@ -189,7 +189,6 @@
     }
 
     function userById(id) { return state.users.filter(function (u) { return u.id === id; })[0]; }
-    function tagById(id) { return state.tags.filter(function (t) { return t.id === id; })[0]; }
 
     function activeTagNames() {
         return state.tags.filter(function (t) { return t.status === 'active'; }).map(function (t) { return t.name; });
@@ -314,7 +313,7 @@
 
         grid.innerHTML = names.map(function (n) {
             return '<div class="grid-tag' + (selected.indexOf(n) > -1 ? ' selected' : '') + '" data-tag="' + esc(n) + '">' + esc(n) + '</div>';
-        }).join('') || '<span style="color:#9092AD; font-size:12px;">No active expertise tags yet. Add some in Expertise Tag.</span>';
+        }).join('') || '<span style="color:#9092AD; font-size:12px;">No active expertise tags available. Please contact the system administrator.</span>';
 
         var handler = function (e) {
             var el = e.target.closest('[data-tag]');
@@ -814,194 +813,6 @@
     }
 
     /* ---------------------------------------------------------------
-       Expertise tags
-       --------------------------------------------------------------- */
-
-    var editTagId = null;
-
-    function renderTags() {
-        var body = $('tags-tbody');
-        if (!body) return;
-
-        var q = norm($('searchInput').value);
-        var st = $('statusFilter') ? $('statusFilter').value : 'all';
-
-        var list = state.tags.filter(function (t) {
-            var matchesSearch = !q || norm(t.name + ' ' + t.description).indexOf(q) > -1;
-            return matchesSearch && (st === 'all' || t.status === st);
-        });
-
-        list = paginateAdminRows(list, 'tags', norm($('searchInput').value) + '|' + st);
-        body.innerHTML = list.map(function (t) {
-            return '<tr>' +
-                '<td class="name bold">' + esc(t.name) + '</td>' +
-                '<td class="desc bold">' + esc(t.description) + '</td>' +
-                '<td class="status bold">' + statusBadge(t.status) + '</td>' +
-                '<td class="action bold">' +
-                '<i class="fa fa-edit" onclick="AD.openEditTag(\'' + esc(t.id) + '\')"></i>' +
-                '<i class="fa fa-trash" onclick="AD.deleteTag(\'' + esc(t.id) + '\')"></i>' +
-                '</td></tr>';
-        }).join('') || '<tr><td colspan="4" style="text-align:center; color:#9092AD;">No expertise tags found</td></tr>';
-    }
-
-    function initTags() {
-        if (!$('tags-tbody')) return;
-        $('searchInput').addEventListener('input', renderTags);
-        $('statusFilter').addEventListener('change', renderTags);
-        bindCustomDropdowns();
-        loadThen(renderTags, 'tags-tbody', 4);
-    }
-
-    function tagNameTaken(name, ignoreId) {
-        return state.tags.some(function (t) { return t.id !== ignoreId && norm(t.name) === norm(name); });
-    }
-
-    function openAddTag() {
-        $('addTagName').value = '';
-        $('addTagDesc').value = '';
-        openModal('addModal');
-    }
-
-    function saveNewTag() {
-        var name = $('addTagName').value.trim();
-        var desc = $('addTagDesc').value.trim();
-        if (!name || !desc) return;
-        if (tagNameTaken(name, null)) { alert('An expertise tag with that name already exists.'); return; }
-
-        send('saveTag', { name: name, description: desc, status: 'active' }, function () {
-            closeModal('addModal');
-            renderTags();
-            notify('Expertise tag created', 'Successfully created "' + name + '".');
-        });
-    }
-
-    function openEditTag(id) {
-        var t = tagById(id);
-        if (!t) return;
-        editTagId = id;
-        $('editTagName').value = t.name;
-        $('editTagDesc').value = t.description;
-        $('statusActive').checked = (t.status === 'active');
-        $('statusInactive').checked = (t.status !== 'active');
-        openModal('editModal');
-    }
-
-    function saveEditedTag() {
-        var t = tagById(editTagId);
-        if (!t) { closeModal('editModal'); return; }
-        var name = $('editTagName').value.trim();
-        var desc = $('editTagDesc').value.trim();
-        if (!name || !desc) return;
-        if (tagNameTaken(name, t.id)) { alert('An expertise tag with that name already exists.'); return; }
-
-        var status = $('statusActive').checked ? 'active' : 'inactive';
-
-        send('saveTag', { id: t.id, name: name, description: desc, status: status }, function () {
-            closeModal('editModal');
-            editTagId = null;
-            renderTags();
-            notify('Expertise tag updated', 'Successfully edited "' + name + '".');
-        });
-    }
-
-    var delTagId = null;
-
-    function deleteTag(id) {
-        var t = tagById(id);
-        if (!t) return;
-        delTagId = id;
-        if ($('delTagModalText')) {
-            $('delTagModalText').innerHTML = 'Do you really want to delete <strong>' + esc(t.name) + '</strong>?<br />This process cannot be undone';
-        }
-        openModal('delTagModal');
-    }
-
-    function confirmDelTag() {
-        if (!delTagId) { closeModal('delTagModal'); return; }
-
-        // the list is reloaded before this callback runs, so read the name now
-        var deletedTag = tagById(delTagId);
-        var deletedName = deletedTag ? deletedTag.name : 'Expertise tag';
-
-        send('deleteTag', { id: delTagId }, function () {
-            delTagId = null;
-            closeModal('delTagModal');
-            renderTags();
-            if ($('tagDeletedMessage')) $('tagDeletedMessage').textContent = deletedName + ' was deleted successfully.';
-            openModal('tagDeletedModal');
-        });
-    }
-
-    /* ---------------------------------------------------------------
-       Faculty profile
-       --------------------------------------------------------------- */
-
-    var facultyEditId = null, facultySelected = [];
-
-    function renderFaculty() {
-        var body = $('faculty-tbody');
-        if (!body) return;
-
-        var q = norm($('searchInput').value);
-
-        var list = state.users.filter(function (u) {
-            return (u.role === 'panelist' || u.role === 'adviser') &&
-                (!q || norm(plainName(u) + ' ' + listName(u) + ' ' + u.expertise.join(' ')).indexOf(q) > -1);
-        });
-
-        list.sort(function (a, b) { return listName(a).localeCompare(listName(b)); });
-
-        list = paginateAdminRows(list, 'faculty', q);
-        body.innerHTML = list.map(function (u) {
-            var tags = u.expertise.map(function (n) { return '<span class="tag">' + esc(n) + '</span>'; }).join('') ||
-                '<span style="color:#9092AD; font-size:12px;">No expertise tags yet</span>';
-            return '<tr>' +
-                '<td class="name bold">' + esc(plainName(u)) + '</td>' +
-                '<td class="expertise">' + tags + '</td>' +
-                '<td class="action bold"><i class="fa fa-edit" onclick="AD.openEditFaculty(\'' + esc(u.id) + '\')"></i></td>' +
-                '</tr>';
-        }).join('') || '<tr><td colspan="3" style="text-align:center; color:#9092AD;">No faculty found</td></tr>';
-    }
-
-    function renderFacultyPicker() {
-        renderPicker('selectedTagsBox', 'systemTagsGrid', facultySelected, function (name) {
-            toggleIn(facultySelected, name);
-            renderFacultyPicker();
-        });
-    }
-
-    function initFaculty() {
-        if (!$('faculty-tbody')) return;
-        $('searchInput').addEventListener('input', renderFaculty);
-        loadThen(renderFaculty, 'faculty-tbody', 3);
-    }
-
-    function openEditFaculty(id) {
-        var u = userById(id);
-        if (!u) return;
-        facultyEditId = id;
-        var active = activeTagNames();
-        facultySelected = u.expertise.filter(function (n) { return active.indexOf(n) > -1; });
-        $('facultyName').value = plainName(u);
-        renderFacultyPicker();
-        openModal('editFacultyModal');
-    }
-
-    function saveExpertise() {
-        if (!facultyEditId) { closeModal('editFacultyModal'); return; }
-
-        var fu = userById(facultyEditId);
-        var fname = fu ? plainName(fu) : 'the faculty member';
-
-        send('saveFaculty', { id: facultyEditId, expertise: facultySelected.slice() }, function () {
-            facultyEditId = null;
-            closeModal('editFacultyModal');
-            renderFaculty();
-            notify('Faculty profile updated', 'Successfully edited ' + fname + '.');
-        });
-    }
-
-    /* ---------------------------------------------------------------
        User management
        --------------------------------------------------------------- */
 
@@ -1378,14 +1189,6 @@
 
     window.AD = {
         refresh: refresh,
-        openAddTag: openAddTag,
-        saveNewTag: saveNewTag,
-        openEditTag: openEditTag,
-        saveEditedTag: saveEditedTag,
-        deleteTag: deleteTag,
-        confirmDelTag: confirmDelTag,
-        openEditFaculty: openEditFaculty,
-        saveExpertise: saveExpertise,
         openCreateUser: openCreateUser,
         editUser: editUser,
         deleteUser: deleteUser,
@@ -1395,8 +1198,6 @@
 
     document.addEventListener('DOMContentLoaded', function () {
         initDashboard();
-        initTags();
-        initFaculty();
         initUsers();
     });
 })();
