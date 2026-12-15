@@ -1,6 +1,7 @@
 ﻿@font-face {
     font-family: 'Inter';
-    src: url('../fonts/Inter/InterVariable.ttf') format('truetype');
+    src: url('../fonts/Inter/InterVariable.woff2') format('woff2'),
+         url('../fonts/Inter/InterVariable.ttf') format('truetype');
     font-weight: 100 900;
     font-style: normal;
     font-display: swap;
@@ -8,7 +9,8 @@
 
 @font-face {
     font-family: 'Inter';
-    src: url('../fonts/Inter/InterVariable-Italic.ttf') format('truetype');
+    src: url('../fonts/Inter/InterVariable-Italic.woff2') format('woff2'),
+         url('../fonts/Inter/InterVariable-Italic.ttf') format('truetype');
     font-weight: 100 900;
     font-style: italic;
     font-display: swap;
@@ -16,7 +18,8 @@
 
 @font-face {
     font-family: 'Newsreader';
-    src: url('../fonts/Newsreader/Newsreader-Variable.ttf') format('truetype');
+    src: url('../fonts/Newsreader/Newsreader-Variable.woff2') format('woff2'),
+         url('../fonts/Newsreader/Newsreader-Variable.ttf') format('truetype');
     font-weight: 200 800;
     font-style: normal;
     font-display: swap;
@@ -24,7 +27,8 @@
 
 @font-face {
     font-family: 'Newsreader';
-    src: url('../fonts/Newsreader/Newsreader-Italic-Variable.ttf') format('truetype');
+    src: url('../fonts/Newsreader/Newsreader-Italic-Variable.woff2') format('woff2'),
+         url('../fonts/Newsreader/Newsreader-Italic-Variable.ttf') format('truetype');
     font-weight: 200 800;
     font-style: italic;
     font-display: swap;

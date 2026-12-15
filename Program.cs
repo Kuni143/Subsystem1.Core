@@ -34,11 +34,24 @@ builder.Services.AddSession(o => { o.Cookie.HttpOnly = true; o.Cookie.IsEssentia
 builder.WebHost.ConfigureKestrel(o => o.AllowSynchronousIO = true);
 builder.Services.Configure<Microsoft.AspNetCore.Builder.IISServerOptions>(o => o.AllowSynchronousIO = true); // IIS Express / in-process hosting
 
+// gzip / brotli for pages, JS and CSS: much less to download on a slow connection
+builder.Services.AddResponseCompression(o => { o.EnableForHttps = true; });
+
 var app = builder.Build();
 Compat.Config = app.Configuration;
 Compat.Accessor = app.Services.GetRequiredService<IHttpContextAccessor>();
 Compat.IsDebug = app.Environment.IsDevelopment();
-app.UseStaticFiles();
+app.UseResponseCompression();
+// Files that carry a ?v= version are cached for a month (a new version = a new URL), so the browser stops
+// asking the server "did this change?" for every CSS/JS file on every page. Everything else: one day.
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = ctx =>
+    {
+        bool versioned = ctx.Context.Request.Query.ContainsKey("v");
+        ctx.Context.Response.Headers["Cache-Control"] = versioned ? "public,max-age=2592000" : "public,max-age=86400";
+    }
+});
 app.UseRouting();
 app.UseSession();
 app.MapControllerRoute("areas", "{area:exists}/{controller}/{action=Index}/{id?}");
