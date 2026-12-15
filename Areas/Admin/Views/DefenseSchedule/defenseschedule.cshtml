@@ -6,7 +6,7 @@
     ViewBag.Title = "Defense Schedule";
 }
 
-<link href="@Url.Content("~/Content/css/capstonecoordinator/defenseschedule.css")?v=3.0.2.3.4" rel="stylesheet" type="text/css" />
+<link href="@Url.Content("~/Content/css/capstonecoordinator/defenseschedule.css")?v=3.0.2.3.5" rel="stylesheet" type="text/css" />
 
 <!-- Header Banner -->
 <div class="dashboard-header">
@@ -203,7 +203,6 @@
                 <div class="panelist-head">
                     <span>Panelists</span>
                     <span>Expertise Match</span>
-                    <span>Status</span>
                 </div>
                 <div id="mPanelists"></div>
 
@@ -394,15 +393,8 @@
                 wrap.appendChild(pct);
                 wrap.appendChild(pill);
 
-                var decision = document.createElement("span");
-                var decisionText = p.status || "Pending";
-                decision.className = "panelist-decision " + String(decisionText).toLowerCase();
-                decision.textContent = decisionText;
-                if (p.responseReason) decision.title = "Rejection reason: " + p.responseReason;
-
                 r.appendChild(name);
                 r.appendChild(wrap);
-                r.appendChild(decision);
                 list.appendChild(r);
             });
 

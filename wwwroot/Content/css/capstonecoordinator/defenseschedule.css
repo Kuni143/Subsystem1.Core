@@ -528,32 +528,20 @@ body.modal-open {
     }
 
 .panelist-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.25fr) minmax(0, 0.75fr);
-    column-gap: 10px;
-    align-items: center;
+    display: flex;
+    justify-content: space-between;
     font-size: 12.5px;
     font-weight: 700;
     color: #1A202C;
     margin-bottom: 12px;
 }
 
-    .panelist-head > span:nth-child(3) { text-align: center; }
-    .panelist-head > span:nth-child(2) { text-align: center; }
-
 .panelist-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.25fr) minmax(0, 0.75fr);
-    column-gap: 10px;
+    display: flex;
     align-items: center;
+    justify-content: space-between;
     margin-bottom: 14px;
 }
-
-/* the panelist's response (same look as Manuscript Management) */
-.panelist-decision { justify-self: center; min-width: 58px; padding: 3px 7px; border-radius: 999px; font-size: 9px; font-weight: 700; text-align: center; white-space: nowrap; }
-.panelist-decision.accepted { color: #087443; background: #e7f6ee; }
-.panelist-decision.rejected { color: #b42318; background: #fdecec; }
-.panelist-decision.pending { color: #64748b; background: #eef2f7; }
 
 .panelist-name {
     font-size: 11px;
@@ -565,8 +553,6 @@ body.modal-open {
 .match-wrap {
     display: flex;
     align-items: center;
-    justify-self: center;
-    justify-content: center;
     gap: 8px;
 }
 
@@ -578,11 +564,11 @@ body.modal-open {
 
 .match-pill {
     display: inline-block;
-    width: 52px;
+    width: 70px;
     text-align: center;
     padding: 1px 0;
     border-radius: 10px;
-    font-size: 8px;
+    font-size: 8.5px;
     font-weight: 500;
     border: 1.5px solid;
 }
