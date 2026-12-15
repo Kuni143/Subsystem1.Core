@@ -321,8 +321,9 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Models
             if (onlySubsystem2)
             {
                 docs = docs.Where(d => knownManuscripts.ContainsKey(Str(d, "titleId")))
-                    // one schedule per student AND revision, so a 1st Defense and its Re-defense both stay in the list
-                    .GroupBy(d => ScheduleManagerId(d, knownManuscripts) + "|" + ScheduleRevision(d, knownManuscripts), StringComparer.OrdinalIgnoreCase)
+                    // one schedule per student, project AND revision, so a 1st Defense and its Re-defense both stay in the list,
+                    // and so does every different manuscript of the same student
+                    .GroupBy(d => ScheduleManagerId(d, knownManuscripts) + "|" + ScheduleRevision(d, knownManuscripts) + "|" + ScheduleProject(d, knownManuscripts), StringComparer.OrdinalIgnoreCase)
                     .Select(group => group
                         .OrderByDescending(d => ScheduleRevision(d, knownManuscripts))
                         // a schedule already sent to the Dean wins over a duplicate that is still "to submit"
@@ -716,6 +717,18 @@ namespace Subsystem1.Areas.CapstoneCoordinator.Models
             return manuscripts.TryGetValue(Str(schedule, "titleId"), out manuscript)
                 ? Str(manuscript, "studentId")
                 : Str(schedule, "titleId");
+        }
+
+        // The project (group) a schedule belongs to, so two different manuscripts of one student are not merged.
+        private static string ScheduleProject(BsonDocument schedule, IDictionary<string, BsonDocument> manuscripts)
+        {
+            BsonDocument manuscript;
+            if (manuscripts.TryGetValue(Str(schedule, "titleId"), out manuscript))
+            {
+                string group = Str(manuscript, "sourceGroupId");
+                if (group != "") return group;
+            }
+            return Str(schedule, "titleId");
         }
 
         private static int ScheduleRevision(BsonDocument schedule, IDictionary<string, BsonDocument> manuscripts)
